@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Proposals
+
+- [RFC 0003](rfcs/0003-hotspot-resolution.md) proposes an optional hotspot
+  `resolution` string, independent of status, to preserve answers and reopened
+  decisions. It is not part of the released language.
+
+## [v0.5.1] - 2026-10-31
+
 ### Clarified
 
 - The Grammar section names its notation (EBNF in the style of ISO/IEC
@@ -12,12 +20,6 @@ All notable changes to this project are documented in this file.
   of the listed items, not exactly one.
 - The Scenarios section states the scenario rules for each workflow kind as
   EBNF productions. The rules do not change, and steps may appear in any order.
-
-### Proposals
-
-- [RFC 0003](rfcs/0003-hotspot-resolution.md) proposes an optional hotspot
-  `resolution` string, independent of status, to preserve answers and reopened
-  decisions. It is not part of the released language.
 
 ## [v0.5.0] - 2026-10-30
 
