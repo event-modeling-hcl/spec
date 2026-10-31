@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Clarified
+
+- The Grammar section names its notation (EBNF in the style of ISO/IEC
+  14977). The `bounded_context` and `scenario` productions now use the
+  repetition braces that the rules always required: a body holds zero or more
+  of the listed items, not exactly one.
+- The Scenarios section states the scenario rules for each workflow kind as
+  EBNF productions. The rules do not change, and steps may appear in any order.
+
 ### Proposals
 
 - [RFC 0003](rfcs/0003-hotspot-resolution.md) proposes an optional hotspot

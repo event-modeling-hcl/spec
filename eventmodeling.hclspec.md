@@ -48,6 +48,10 @@ emhcl migrate [-w] <model.em.hcl | folder>
 
 ## Grammar
 
+The grammar uses EBNF in the style of ISO/IEC 14977. `{ x }` is zero or more
+`x`, `[ x ]` is an optional `x`, `|` is a choice, quoted text is literal, and
+`(* ... *)` is a comment.
+
 ```text
 document        = { catalog | story | workshop_item | workflow }
 catalog         = bounded_context | actor | team | system
@@ -55,9 +59,9 @@ story           = board
 workshop_item   = chapter | hotspot
 workflow        = state_change | state_view | automation
 board           = 'board' '{' 'workflows' '=' '[' [ workflow_ref { ',' workflow_ref } ] ']' '}'
-bounded_context = 'bounded_context' id '{' aggregate | field_type | event | attribute '}'
+bounded_context = 'bounded_context' id '{' { aggregate | field_type | event | attribute } '}'
 workflow_child  = command | readmodel | screen | processor | screen_image | table | scenario
-scenario        = 'scenario' id '{' given | when | then | comment | attribute '}'
+scenario        = 'scenario' id '{' { given | when | then | comment | attribute } '}'
 field           = 'field' name '{' 'type' '=' type_ref { attribute | subfield } '}'
 field_list      = 'fields' '=' '[' field_type_ref { ',' field_type_ref } ']'
 subfield        = 'subfield' name '{' 'type' '=' type_ref { attribute | subfield } '}'
@@ -66,6 +70,7 @@ type_ref        = built_in_type_string | field_type_ref
 
 All labels are quoted HCL labels; `board` has no label. HCL comments are
 non-semantic; use a `comment { description = ... }` block for a scenario note.
+Section [Scenarios](#scenarios) refines `scenario` for each workflow kind.
 
 ## Model Files
 
@@ -249,7 +254,38 @@ typed target; `error` is a literal string.
 | automation | event or readmodel | processor or command | event or error | exactly one `when`, one or more `then` |
 
 Scenario rules depend on the workflow keyword and the step target kind, not on
-the workflow's edges. A State View describes `GIVEN event -> THEN read model`:
+the workflow's edges. The productions below state the table in the notation of
+section [Grammar](#grammar). Steps may appear in any order. The comments give
+the step counts, which the notation cannot express for unordered steps.
+
+```text
+state_change_scenario = 'scenario' id '{' { sc_given | sc_when | sc_then | comment | attribute } '}'
+  (* zero or more sc_given, exactly one sc_when, one or more sc_then *)
+sc_given              = 'given' '{' event_target step_body '}'
+sc_when               = 'when'  '{' command_target step_body '}'
+sc_then               = 'then'  '{' ( event_target | error_target ) step_body '}'
+
+state_view_scenario   = 'scenario' id '{' { sv_given | sv_then | comment | attribute } '}'
+  (* one or more sv_given, no when step, one or more sv_then *)
+sv_given              = 'given' '{' event_target step_body '}'
+sv_then               = 'then'  '{' ( readmodel_target | error_target ) step_body '}'
+
+automation_scenario   = 'scenario' id '{' { au_given | au_when | au_then | comment | attribute } '}'
+  (* zero or more au_given, exactly one au_when, one or more au_then *)
+au_given              = 'given' '{' ( event_target | readmodel_target ) step_body '}'
+au_when               = 'when'  '{' ( processor_target | command_target ) step_body '}'
+au_then               = 'then'  '{' ( event_target | error_target ) step_body '}'
+
+event_target          = 'event' '=' event_ref
+command_target        = 'command' '=' command_ref
+readmodel_target      = 'readmodel' '=' readmodel_ref
+processor_target      = 'processor' '=' processor_ref
+error_target          = 'error' '=' string
+step_body             = { attribute | field | field_list }
+  (* a step sets exactly one target attribute *)
+```
+
+A State View describes `GIVEN event -> THEN read model`:
 
 ```hcl
 scenario "pets_are_listed" {
