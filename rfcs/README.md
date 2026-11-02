@@ -35,3 +35,6 @@ not introduce undocumented language behavior.
   — accepted in v0.5.0: explicit field bindings, a partial board, chapter
   membership sets, layout-free files, literal titles, policy separate from the
   IR, and `translation` merged into `automation`.
+- [RFC 0005: View Scenarios in Automations](0005-automation-view-scenarios.md):
+  accepted in v0.6.0: view form scenarios for an automation, so that a to-do
+  read model can be specified with Given/Then.

@@ -1,4 +1,4 @@
-# Event Modeling HCL Specification v0.5.0
+# Event Modeling HCL Specification v0.6.0
 
 ## Status and Scope
 
@@ -24,6 +24,11 @@ sets, every field states its type, titles are never derived, file layout has no
 meaning, the `translation` keyword merges into `automation`, and the judgment
 profile never decides whether tools receive a model. Migrate a v0.4.0 model
 with `migrate` (see Compatibility).
+
+v0.6.0 is additive (RFC 0005). An `automation` scenario without a `when` step
+is a view form scenario: it states the content of a read model of that
+automation after given events, for example a to-do list. Every v0.5.0 model
+remains valid and keeps its meaning.
 
 ```text
 emhcl validate [--profile workshop|valid|strict] <model.em.hcl | folder>
@@ -247,11 +252,19 @@ or changes the typed model's behavior.
 Scenarios stay beside the workflow they specify. Each step has exactly one
 typed target; `error` is a literal string.
 
+An `automation` scenario has one of two forms. A scenario with a `when` step is
+an action form scenario: it states what follows when the processor or the
+command acts. A scenario without a `when` step is a view form scenario: it
+states the content of a read model of the same automation after the given
+events. A view form scenario does not run the processor and does not issue a
+command.
+
 | Workflow | Given | When | Then | Cardinality |
 | --- | --- | --- | --- | --- |
 | state change | event | command | event or error | exactly one `when`, one or more `then` |
 | state view | event | none | readmodel or error | one or more `given`, zero `when`, one or more `then` |
-| automation | event or readmodel | processor or command | event or error | exactly one `when`, one or more `then` |
+| automation, action form | event or readmodel | processor or command | event or error | exactly one `when`, one or more `then` |
+| automation, view form | event | none | readmodel of the same automation, or error | one or more `given`, zero `when`, one or more `then` |
 
 Scenario rules depend on the workflow keyword and the step target kind, not on
 the workflow's edges. The productions below state the table in the notation of
@@ -270,11 +283,17 @@ state_view_scenario   = 'scenario' id '{' { sv_given | sv_then | comment | attri
 sv_given              = 'given' '{' event_target step_body '}'
 sv_then               = 'then'  '{' ( readmodel_target | error_target ) step_body '}'
 
-automation_scenario   = 'scenario' id '{' { au_given | au_when | au_then | comment | attribute } '}'
+automation_scenario   = action_scenario | view_scenario
+action_scenario       = 'scenario' id '{' { au_given | au_when | au_then | comment | attribute } '}'
   (* zero or more au_given, exactly one au_when, one or more au_then *)
+view_scenario         = 'scenario' id '{' { av_given | av_then | comment | attribute } '}'
+  (* one or more av_given, no when step, one or more av_then *)
 au_given              = 'given' '{' ( event_target | readmodel_target ) step_body '}'
 au_when               = 'when'  '{' ( processor_target | command_target ) step_body '}'
 au_then               = 'then'  '{' ( event_target | error_target ) step_body '}'
+av_given              = 'given' '{' event_target step_body '}'
+av_then               = 'then'  '{' ( readmodel_target | error_target ) step_body '}'
+  (* the read model of av_then belongs to the same automation *)
 
 event_target          = 'event' '=' event_ref
 command_target        = 'command' '=' command_ref
@@ -291,6 +310,28 @@ A State View describes `GIVEN event -> THEN read model`:
 scenario "pets_are_listed" {
   given { event = event.pet_management.pet_added }
   then  { readmodel = readmodel.pets }
+}
+```
+
+The count of `when` steps selects the form of an `automation` scenario. With
+one `when` step, the action form rules apply. With no `when` step, the view
+form rules apply: a missing `given` is `EM301`, and a `given` or `then` target
+that the view form does not allow is `EM303`. With two or more `when` steps,
+the scenario is `EM301`. A view form `then` step that names a read model of
+another workflow, in the form `readmodel.<workflow>.<id>`, is `EM101`.
+`expect_empty_list` on a view form `then` step states that the read model is
+empty, as in a State View scenario.
+
+An automation view form scenario specifies a to-do list:
+
+```hcl
+scenario "confirmed_order_leaves_the_list" {
+  given { event = event.orders.order_placed }
+  given { event = event.notifications.order_confirmation_requested }
+  then {
+    expect_empty_list = true
+    readmodel         = readmodel.orders_needing_confirmation
+  }
 }
 ```
 
@@ -332,7 +373,7 @@ Changing status does not change the hotspot's question or attachment.
 Keep resolved hotspots when they preserve useful workshop information.
 
 RFC 0003 proposes a separate `resolution` string to record the answer.
-That attribute is not part of v0.5.0; see
+That attribute is not part of v0.6.0; see
 [Hotspot Resolution](rfcs/0003-hotspot-resolution.md) for the proposal.
 
 ## Diagnostics and Profiles
@@ -366,9 +407,9 @@ profile assigns one.
 | `EM101` | core | A reference has the wrong form or targets the wrong kind. |
 | `EM102` | core | A reference names no declared element. |
 | `EM201` | core | A flow edge uses a non-canonical spelling or a target kind the pattern does not allow. |
-| `EM301` | core | A scenario has the wrong number of `given`, `when`, or `then` steps for its pattern. |
+| `EM301` | core | A scenario has the wrong number of `given`, `when`, or `then` steps for its pattern or, in an `automation`, for its form. |
 | `EM302` | core | A scenario step does not set exactly one target. |
-| `EM303` | core | A scenario step target kind is not allowed for its pattern and step. |
+| `EM303` | core | A scenario step target kind is not allowed for its pattern, form, and step. |
 | `EM401` | judgment | Bed: a screen connects to several commands. |
 | `EM402` | judgment | Left chair: a command emits several events. |
 | `EM403` | judgment | Right chair: a read model consumes several events. |
@@ -410,7 +451,9 @@ Actors, owners, contexts and their aggregates, field types, and events,
 chapters, hotspots, workflow elements, tables, screen images, and scenarios
 are in byte order of their qualified IDs. Chapter membership is in workflow ID
 order. Fields, scenario steps, and explicit reference lists keep source order.
-The IR therefore does not depend on file names or block placement.
+The IR therefore does not depend on file names or block placement. The IR has
+no field for the scenario form. A consumer derives it: an `automation` scenario
+without a `when` step is a view form scenario.
 
 `fmt` formats one file. It canonicalizes whitespace and attribute order while
 preserving block and scenario order, list order, and traversal expressions. Its
@@ -449,10 +492,16 @@ v0.4.0-valid model and rewrites it without changing its meaning:
 parse, already has a board, has a typeless field that v0.4.0 could not resolve
 uniquely, violates the v0.4.0 translation rules, or violates the old chapter
 rules (one-file contiguous source order and one chapter file per folder).
-It validates its output under v0.5.0 rules. Without `-w` it prints the result;
+It validates its output under the current rules. Without `-w` it prints the result;
 with `-w` it rewrites the changed files. `EM006`, `EM011`, `EM012`, `EM013`,
 and `EM407` disappear from v0.5.0 validation, but migration still rejects
 inputs that violate v0.4.0 core rules.
+
+v0.6.0 adds only the view form for `automation` scenarios; no v0.5.0 model
+needs changes. Every valid v0.5.0 automation scenario has exactly one `when`
+step, so it is an action form scenario with unchanged rules. A v0.5.0
+implementation rejects a view form scenario with `EM301` and `EM303`. Do not
+write one until the implementation supports v0.6.0.
 
 This language does not define cross-folder references, modules, JSON
 conversion, context maps, or inferred causality.

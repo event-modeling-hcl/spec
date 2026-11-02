@@ -3,7 +3,7 @@
 
 > **Target:** after working through this guide, you should be able to run an Event Modeling conversation, identify the four slice patterns, encode the result as a valid `.em.hcl` document, and turn each important slice into precise pattern-specific scenarios (Given/When/Then for State Change; Given/Then for State View).
 >
-> **Normative language version:** Event Modeling HCL Specification **v0.5.0**.
+> **Normative language version:** Event Modeling HCL Specification **v0.6.0**.
 
 ---
 
@@ -201,7 +201,7 @@ automation "add_weather_forecast" {
 }
 ```
 
-This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.5.0; it is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
+This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.6.0; it is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
 
 ---
 
@@ -542,7 +542,7 @@ Inside a bounded context:
 
 Translation is not a separate keyword. It is an `automation` that consumes an external Event.
 
-A current v0.5.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
+A current v0.6.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
 
 ### Source syntax vs typed model
 
@@ -717,7 +717,7 @@ aggregate "pet" {
 }
 ```
 
-`title` and `description` are optional for aggregates in v0.5.0.
+`title` and `description` are optional for aggregates in v0.6.0.
 
 Commands and Events may reference aggregates, and they may declare aggregate dependencies when behavior spans another consistency boundary:
 
@@ -777,7 +777,7 @@ field "request_id" {
 
 A `field_type` declaration always states an explicit built-in type.
 
-Supported built-in types in v0.5.0:
+Supported built-in types in v0.6.0:
 
 `String`, `Boolean`, `Double`, `Decimal`, `Long`, `Custom`, `Date`, `DateTime`, `UUID`, `Int`.
 
@@ -897,7 +897,8 @@ The important change is that **not every pattern has a `when` step**:
 |---|---|---|---|---|
 | State Change | Event | Command | Event or Error | zero or more `given`, exactly one `when`, one or more `then` |
 | State View | Event | **none** | Read Model or Error | one or more `given`, **zero `when`**, one or more `then` |
-| Automation (including Translation) | Event or Read Model | Processor or Command | Event or Error | exactly one `when`, one or more `then` |
+| Automation, action form (including Translation) | Event or Read Model | Processor or Command | Event or Error | exactly one `when`, one or more `then` |
+| Automation, view form | Event | **none** | Read Model of the same automation, or Error | one or more `given`, **zero `when`**, one or more `then` |
 
 Each step has exactly one typed target. `error` is a literal string.
 
@@ -978,7 +979,9 @@ A State View scenario must have at least one Event `given`, **no `when` blocks**
 
 ## 21. Automation scenarios (including Translation)
 
-For an `automation` scenario, whether the pattern is an Automation or a Translation:
+An `automation` scenario has one of two forms. The count of `when` steps selects the form.
+
+An action form scenario specifies what the automation does. It is the same for an Automation and a Translation:
 
 - `given` targets an Event or Read Model;
 - there is exactly one `when`;
@@ -986,6 +989,35 @@ For an `automation` scenario, whether the pattern is an Automation or a Translat
 - `then` targets an Event or Error.
 
 This lets the scenario specify machine-driven behavior without inventing a fake human Screen.
+
+```hcl
+scenario "confirmation_is_requested" {
+  given { readmodel = readmodel.orders_needing_confirmation }
+  when  { processor = processor.confirmation_processor }
+  then  { event = event.notifications.order_confirmation_requested }
+}
+```
+
+A view form scenario (since v0.6.0) specifies the to-do list of the automation. It has the shape of a State View scenario:
+
+- `given` targets an Event, and there is at least one;
+- there is no `when`;
+- `then` targets a Read Model of the same automation, or an Error.
+
+Use it to show when a row enters the to-do list and when the completion event removes it:
+
+```hcl
+scenario "confirmed_order_leaves_the_list" {
+  given { event = event.orders.order_placed }
+  given { event = event.notifications.order_confirmation_requested }
+  then {
+    expect_empty_list = true
+    readmodel         = readmodel.orders_needing_confirmation
+  }
+}
+```
+
+A view form scenario does not run the processor. A `then` Event in a scenario without `when` is `EM303`.
 
 # Part VI — Workshop notation in HCL
 
@@ -1040,7 +1072,7 @@ Marking it resolved stops `EM406`; it does not delete the question or its attach
 Keep the question when it explains a decision that future readers need.
 
 [RFC 0003](../rfcs/0003-hotspot-resolution.md) proposes an optional `resolution`
-field for its answer. This is a proposal, not v0.5.0 syntax. The current CLI
+field for its answer. This is a proposal, not v0.6.0 syntax. The current CLI
 does not accept the field.
 
 ---
@@ -1829,7 +1861,7 @@ Answer aloud:
 
 ---
 
-# Part XVI — Current v0.5.0 boundaries
+# Part XVI — Current v0.6.0 boundaries
 
 The current specification explicitly does **not** provide:
 
@@ -2034,7 +2066,7 @@ automation "workflow_id" {
 
 - **Event Modeling Cheat Sheet**, Nebulit / eventmodelers.ai: https://eventmodelers.ai/cheatsheet/
 - **Event Modeling Cheat Sheet PDF** supplied with this guide request.
-- **Event Modeling HCL Specification v0.5.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
+- **Event Modeling HCL Specification v0.6.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
 - **Migrating to v0.2.0** informed the before/after authoring guidance. [Migrating to v0.5.0](migrating-v0.4.md) covers the current breaking change.
 - The supplied `complete.em.hcl` was used as an executable reference for canonical flow and model structure.
 

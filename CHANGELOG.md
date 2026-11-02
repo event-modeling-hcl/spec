@@ -10,6 +10,34 @@ All notable changes to this project are documented in this file.
   `resolution` string, independent of status, to preserve answers and reopened
   decisions. It is not part of the released language.
 
+## [v0.6.0] - 2026-11-02
+
+v0.6.0 is additive (RFC 0005, View Scenarios in Automations). Every v0.5.0
+model remains valid and keeps its meaning. No migration is needed.
+
+### Added
+
+- View form scenarios in an `automation`. A scenario without a `when` step has
+  one or more event `given` steps and one or more `then` steps. Each `then`
+  step targets a read model of the same automation, or an error. It specifies
+  a to-do list, including an empty list with `expect_empty_list = true`.
+- The Scenarios section gives the productions `action_scenario` and
+  `view_scenario`, and states that the count of `when` steps selects the form.
+- [`examples/automation-todo-list.em.hcl`](examples/automation-todo-list.em.hcl)
+  shows an automation with a to-do list, an action form scenario, and two view
+  form scenarios.
+- The learning guide (section 21) and the methodology guide explain the two
+  forms of an `automation` scenario.
+
+### Changed
+
+- `EM301` and `EM303` also apply to the form of an `automation` scenario. A
+  view form scenario without a `given` step is `EM301`. A view form `given`
+  read model or `then` event is `EM303`. A view form `then` read model of
+  another workflow (`readmodel.<workflow>.<id>`) is `EM101`.
+- The typed IR has no new field. A consumer derives the form: an `automation`
+  scenario without a `when` step is a view form scenario.
+
 ## [v0.5.1] - 2026-10-31
 
 ### Clarified
