@@ -10,6 +10,40 @@ All notable changes to this project are documented in this file.
   `resolution` string, independent of status, to preserve answers and reopened
   decisions. It is not part of the released language.
 
+## [v0.7.0] - 2026-11-03
+
+v0.7.0 implements RFC 0006 (API Screens). Core validity does not change: every
+v0.6.0 model without core errors has no core errors. One judgment signal
+changes; see `EM404` below.
+
+### Added
+
+- A definition of `screen`: the interface of the modeled system at one step of
+  a workflow. A page that offers several actions is several screens.
+- An optional `kind` attribute on `screen`, `"ui"` (default) or `"api"`. An API
+  screen is the request that a client sends (`screen.to -> command`) or the
+  response that a client reads (`readmodel.to -> screen`). Another string is
+  `EM008`, a non-string value is `EM007`, and `kind` on another block is
+  `EM000`.
+- The typed IR holds the effective kind of each screen in the semantic field
+  `screen_kind`.
+- [`examples/api-screens.em.hcl`](examples/api-screens.em.hcl) shows an API
+  request screen and an API response screen.
+
+### Changed
+
+- `EM404` no longer accepts `api_endpoint` as the reason for a command. A
+  command needs an incoming flow or `external_trigger = true`. A command whose
+  only reason is `api_endpoint` gets a warning in the `valid` profile and an
+  error in the `strict` profile. Migrate it by adding an API screen that names
+  the actor and flows to the command.
+- `fmt` sorts a screen `kind` first in the semantic configuration group. It
+  never adds or removes `kind`.
+- The command synopsis lists `validate --format text|json` and
+  `fmt [-w | --check] <model.em.hcl | folder>`. These options come from emhcl
+  RFC 0001 (Machine-Readable Tool Contracts). No language rule changes.
+- The learning guide replaces "API-triggered commands" with API screens.
+
 ## [v0.6.0] - 2026-11-02
 
 v0.6.0 is additive (RFC 0005, View Scenarios in Automations). Every v0.5.0

@@ -1,4 +1,4 @@
-# Event Modeling HCL Specification v0.6.0
+# Event Modeling HCL Specification v0.7.0
 
 ## Status and Scope
 
@@ -30,9 +30,15 @@ is a view form scenario: it states the content of a read model of that
 automation after given events, for example a to-do list. Every v0.5.0 model
 remains valid and keeps its meaning.
 
+v0.7.0 (RFC 0006) defines a `screen` as the interface of the system at one
+step and adds an optional screen `kind`, `"ui"` or `"api"`, so that an API
+request or response is the issuer or the reader of a workflow. `api_endpoint`
+is no longer a reason for a command under `EM404`. Core validity does not
+change; one judgment signal does (see Compatibility).
+
 ```text
-emhcl validate [--profile workshop|valid|strict] <model.em.hcl | folder>
-emhcl fmt [-w] <model.em.hcl>
+emhcl validate [--profile workshop|valid|strict] [--format text|json] <model.em.hcl | folder>
+emhcl fmt [-w | --check] <model.em.hcl | folder>
 emhcl migrate [-w] <model.em.hcl | folder>
 ```
 
@@ -233,10 +239,56 @@ compares a workflow with the `external` flag. The typed IR marks every edge
 whose source is a catalog event with the `external` value of that event's
 context; a consumer that shows translation derives it from these marks.
 
+A `screen` is the interface of the modeled system at one step of a workflow.
+It shows what one actor sees or sends at that step. A page that offers
+several actions is several screens, one for each action. The `kind` of a
+screen states the form of the interface.
+
 Commands, read models, screens, and processors may use semantic attributes
 such as `aggregate`, `api_endpoint`, `external_trigger`, `triggers`, and
-`service`. A read model additionally requires `question`; a screen may name an
-`actor`.
+`service`. A read model additionally requires `question`; a screen can name an
+`actor` and a `kind`.
+
+`kind` is an optional attribute of `screen`. Its value is one of these strings:
+
+| Value | Meaning |
+| --- | --- |
+| `"ui"` | A state of a user interface. A person uses it directly. |
+| `"api"` | A request to an API, or a response from an API. A client program calls it. |
+
+When `kind` is omitted, its effective value is `"ui"`. Any other string is
+`EM008`, a value that is not a string is `EM007`, and `kind` on any block other
+than `screen` is `EM000`. An API screen uses the same flow edges as a UI
+screen: in a `state_change`, `screen.to -> command` is the request that a
+client sends; in a `state_view`, `readmodel.to -> screen` is the response that
+a client reads. `EM201` and `EM401` apply to both kinds.
+
+`actor` on an API screen names the actor that calls the API: a person who uses
+a client outside the model, or a partner system that makes the decision.
+`api_endpoint` on an API screen is the address of the request or the response,
+for example `"POST /pets"`. Both attributes stay optional, as on a UI screen.
+On a command, `api_endpoint` records where the code receives the command; it
+does not give the command a reason.
+
+```hcl
+state_change "register_pet" {
+  screen "register_pet_request" {
+    kind         = "api"
+    api_endpoint = "POST /pets"
+    actor        = actor.clinic_staff
+    to           = [command.register_pet]
+  }
+
+  command "register_pet" {
+    to = [event.clinic.pet_registered]
+  }
+}
+```
+
+A fact that another system reports, for example a payment webhook, is not an
+API screen. Model it as an event of an `external = true` bounded context and
+translate it with an `automation`. Work that the system starts without a caller
+is a `processor`. The validator does not enforce this guidance.
 
 Every workflow element — `screen`, `command`, `readmodel`, `processor` — plus
 `table` blocks and scenario steps carry `field` blocks and the `fields` list
@@ -340,7 +392,7 @@ scenario "confirmed_order_leaves_the_list" {
 The source syntax is unchanged, but the typed IR separates meaning from
 presentation. Semantic attributes include `description`, `aggregate`,
 `aggregate_dependencies`, `api_endpoint`, `service`, `creates_aggregate`,
-`external_trigger`, `triggers`, `question`, and `actor`. Presentation
+`external_trigger`, `triggers`, `question`, `actor`, and `kind`. Presentation
 attributes are `group_id`, `tags`, `sketched`, `prototype`, `list_element`, and
 screen-image `url`.
 
@@ -373,7 +425,7 @@ Changing status does not change the hotspot's question or attachment.
 Keep resolved hotspots when they preserve useful workshop information.
 
 RFC 0003 proposes a separate `resolution` string to record the answer.
-That attribute is not part of v0.6.0; see
+That attribute is not part of v0.7.0; see
 [Hotspot Resolution](rfcs/0003-hotspot-resolution.md) for the proposal.
 
 ## Diagnostics and Profiles
@@ -413,7 +465,7 @@ profile assigns one.
 | `EM401` | judgment | Bed: a screen connects to several commands. |
 | `EM402` | judgment | Left chair: a command emits several events. |
 | `EM403` | judgment | Right chair: a read model consumes several events. |
-| `EM404` | judgment | A command has no reason: no incoming flow, `api_endpoint`, or `external_trigger`. |
+| `EM404` | judgment | A command has no reason: no incoming flow and no `external_trigger`. |
 | `EM405` | judgment | Shelf: with two or more workflows, one workflow holds every scenario and the others hold none. |
 | `EM406` | judgment | A hotspot is open. |
 
@@ -455,11 +507,18 @@ The IR therefore does not depend on file names or block placement. The IR has
 no field for the scenario form. A consumer derives it: an `automation` scenario
 without a `when` step is a view form scenario.
 
+Each screen element holds its effective kind, `"ui"` or `"api"`, in the
+semantic field `screen_kind`. The key is not `kind`, because the element
+already uses `kind` for its block kind. Other elements have no `screen_kind`.
+A change of a screen's kind is a change of that screen.
+
 `fmt` formats one file. It canonicalizes whitespace and attribute order while
 preserving block and scenario order, list order, and traversal expressions. Its
 attribute order is metadata, ownership/status, semantic configuration, the
-`fields` list, relationships (`from`, `to`), then nested blocks. It never adds
-titles or types and never expands the `fields` list. Formatting is idempotent.
+`fields` list, relationships (`from`, `to`), then nested blocks. In the
+semantic configuration group, a screen `kind` sorts first. The formatter never
+adds or removes `kind`. It never adds titles or types and never expands the
+`fields` list. Formatting is idempotent.
 
 ## Compatibility
 
@@ -502,6 +561,15 @@ needs changes. Every valid v0.5.0 automation scenario has exactly one `when`
 step, so it is an action form scenario with unchanged rules. A v0.5.0
 implementation rejects a view form scenario with `EM301` and `EM303`. Do not
 write one until the implementation supports v0.6.0.
+
+v0.7.0 keeps core validity: a v0.6.0 model without core errors has no core
+errors under v0.7.0, and a screen without `kind` keeps its meaning. One
+judgment signal changes. A command whose only reason is `api_endpoint` now
+gets `EM404`: a warning in the `valid` profile and an error in the `strict`
+profile. To migrate such a command, add an API screen that names the actor,
+carries the route, and flows to the command. A tool must not add the screen,
+because it cannot know the actor. A v0.6.0 implementation rejects `kind` with
+`EM000`. Do not write it until the implementation supports v0.7.0.
 
 This language does not define cross-folder references, modules, JSON
 conversion, context maps, or inferred causality.

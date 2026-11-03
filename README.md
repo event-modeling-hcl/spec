@@ -1,6 +1,6 @@
 # Event Modeling HCL Specification
 
-The authoritative specification for Event Modeling HCL v0.6.0, a native HCL
+The authoritative specification for Event Modeling HCL v0.7.0, a native HCL
 language for expressing Event Modeling workflows as validated source files.
 
 This repository defines the language. The [Go implementation](https://github.com/event-modeling-hcl/eventmodeling-hcl)
@@ -15,7 +15,9 @@ and consume it.
   material for learning Event Modeling while authoring `.em.hcl`.
 - Migration guides: [v0.4.0 to v0.5.0](guides/migrating-v0.4.md) with
   `emhcl migrate`, and [older models to v0.2.0](guides/migrating-v0.2.md).
-  v0.6.0 is additive, so a v0.5.0 model needs no migration.
+  v0.6.0 is additive, so a v0.5.0 model needs no migration. v0.7.0 keeps core
+  validity; a command whose only reason is `api_endpoint` needs an API screen
+  to clear `EM404` (see the specification's Compatibility section).
 - [Decision records](adrs/README.md): historical language-design decisions.
 - [Examples](examples/README.md): complete, independently valid models for the
   three workflow patterns, a translation, and a combined appointment/weather

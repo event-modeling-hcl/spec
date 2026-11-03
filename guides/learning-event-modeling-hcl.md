@@ -3,7 +3,7 @@
 
 > **Target:** after working through this guide, you should be able to run an Event Modeling conversation, identify the four slice patterns, encode the result as a valid `.em.hcl` document, and turn each important slice into precise pattern-specific scenarios (Given/When/Then for State Change; Given/Then for State View).
 >
-> **Normative language version:** Event Modeling HCL Specification **v0.6.0**.
+> **Normative language version:** Event Modeling HCL Specification **v0.7.0**.
 
 ---
 
@@ -129,7 +129,7 @@ command "add_appointment" {
 }
 ```
 
-A Command needs a reason to exist: an incoming flow, an API endpoint, or an explicit external trigger.
+A Command needs a reason to exist: an incoming flow from its issuer (a Screen or a Processor), or an explicit external trigger. `api_endpoint` on a Command records where code receives it, but it is not a reason.
 
 ---
 
@@ -154,7 +154,7 @@ A good Read Model is easy to test because you can state exactly what question it
 
 ### 2.4 Screen — where an actor observes or initiates behavior
 
-A Screen is a rough interaction surface: UI, wireframe, or other human-facing interaction point.
+A Screen is the interface of the modeled system at one step of a workflow: what one actor sees or sends at that step. A page that offers several actions is several Screens, one for each action. Its `kind` states the form: `"ui"` (the default) for a user interface, or `"api"` for a request to or a response from an API that a client program calls.
 
 The cheat sheet emphasizes deliberately rough wireframes: keep the workshop focused on data and behavior, not visual design.
 
@@ -201,7 +201,7 @@ automation "add_weather_forecast" {
 }
 ```
 
-This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.6.0; it is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
+This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.7.0; it is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
 
 ---
 
@@ -283,18 +283,28 @@ state_change "schedule_appointment" {
 6. Optional `title` attributes are omitted. The titles are absent, and tools show the labels.
 7. The `board` block lists the workflow. It is the only source of story order.
 
-### API-triggered commands
+### API screens
 
-An API-triggered Command uses `api_endpoint` instead of inventing a fake Screen:
+When a client program sends the Command through an API, the issuer is an API Screen. It names the actor that decides and carries the route. Do not put `api_endpoint` on the Command alone: that Command has no issuer and no actor, and it gets `EM404`.
 
 ```hcl
-command "add_pet" {
-  api_endpoint = "POST /owners/{ownerId}/pets"
-  to           = [event.pet_management.pet_added]
+state_change "add_pet" {
+  screen "add_pet_request" {
+    kind         = "api"
+    api_endpoint = "POST /owners/{ownerId}/pets"
+    actor        = actor.clinic_staff
+    to           = [command.add_pet]
+  }
+
+  command "add_pet" {
+    to = [event.pet_management.pet_added]
+  }
 }
 ```
 
-A Command must have a reason: a canonical incoming flow, an `api_endpoint`, or `external_trigger = true`.
+An API response is a Screen too: `readmodel.to = [screen.pets_response]` with `kind = "api"` and `api_endpoint = "GET /pets"`. A fact that another system reports, such as a payment webhook, is not an API Screen: model it as an Event of an `external = true` bounded context and translate it with an `automation`.
+
+A Command must have a reason: a canonical incoming flow or `external_trigger = true`.
 
 ## 5. State View
 
@@ -542,7 +552,7 @@ Inside a bounded context:
 
 Translation is not a separate keyword. It is an `automation` that consumes an external Event.
 
-A current v0.6.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
+A current v0.7.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
 
 ### Source syntax vs typed model
 
@@ -717,7 +727,7 @@ aggregate "pet" {
 }
 ```
 
-`title` and `description` are optional for aggregates in v0.6.0.
+`title` and `description` are optional for aggregates in v0.7.0.
 
 Commands and Events may reference aggregates, and they may declare aggregate dependencies when behavior spans another consistency boundary:
 
@@ -777,7 +787,7 @@ field "request_id" {
 
 A `field_type` declaration always states an explicit built-in type.
 
-Supported built-in types in v0.6.0:
+Supported built-in types in v0.7.0:
 
 `String`, `Boolean`, `Double`, `Decimal`, `Long`, `Custom`, `Date`, `DateTime`, `UUID`, `Int`.
 
@@ -1072,7 +1082,7 @@ Marking it resolved stops `EM406`; it does not delete the question or its attach
 Keep the question when it explains a decision that future readers need.
 
 [RFC 0003](../rfcs/0003-hotspot-resolution.md) proposes an optional `resolution`
-field for its answer. This is a proposal, not v0.6.0 syntax. The current CLI
+field for its answer. This is a proposal, not v0.7.0 syntax. The current CLI
 does not accept the field.
 
 ---
@@ -1251,7 +1261,7 @@ Formatting normalizes whitespace and attribute order but preserves semantically 
 
 Some Event Modeling quality checks need judgment rather than hard rejection:
 
-- Command with no incoming flow, API endpoint, or explicit external trigger (`EM404`);
+- Command with no incoming flow or explicit external trigger (`EM404`);
 - left chair;
 - right chair;
 - bed;
@@ -1299,7 +1309,7 @@ Declare canonical past-tense Events, list workflows on the `board` in business-t
 
 ### HCL consequence
 
-The language gives you three workflow block kinds (`state_change`, `state_view`, `automation`; a Translation is an `automation` with an external input Event), typed flow directions, `api_endpoint`, `external_trigger`, and mandatory `readmodel.question`.
+The language gives you three workflow block kinds (`state_change`, `state_view`, `automation`; a Translation is an `automation` with an external input Event), typed flow directions, API Screens (`kind = "api"`), `external_trigger`, and mandatory `readmodel.question`.
 
 ---
 
@@ -1861,7 +1871,7 @@ Answer aloud:
 
 ---
 
-# Part XVI — Current v0.6.0 boundaries
+# Part XVI — Current v0.7.0 boundaries
 
 The current specification explicitly does **not** provide:
 
@@ -2066,7 +2076,7 @@ automation "workflow_id" {
 
 - **Event Modeling Cheat Sheet**, Nebulit / eventmodelers.ai: https://eventmodelers.ai/cheatsheet/
 - **Event Modeling Cheat Sheet PDF** supplied with this guide request.
-- **Event Modeling HCL Specification v0.6.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
+- **Event Modeling HCL Specification v0.7.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
 - **Migrating to v0.2.0** informed the before/after authoring guidance. [Migrating to v0.5.0](migrating-v0.4.md) covers the current breaking change.
 - The supplied `complete.em.hcl` was used as an executable reference for canonical flow and model structure.
 

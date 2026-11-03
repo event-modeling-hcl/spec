@@ -1,6 +1,6 @@
 # Examples
 
-Each `.em.hcl` file directly in `examples/` is a complete v0.6.0 model that
+Each `.em.hcl` file directly in `examples/` is a complete v0.7.0 model that
 validates independently. Each folder is one complete model that validates as a
 whole. Read the smallest pattern examples first, then use the
 appointment/weather model to see patterns composed in one domain.
@@ -9,6 +9,7 @@ appointment/weather model to see patterns composed in one domain.
 | --- | --- | --- |
 | `state-change.em.hcl` | State Change | Screen to command to event. |
 | `state-view.em.hcl` | State View | Event to read model to screen, with a Given/Then scenario. |
+| `api-screens.em.hcl` | State Change, State View | An API request screen issues a command, and an API response screen reads a read model. Both use `kind = "api"`. It needs an implementation of v0.7.0. |
 | `automation.em.hcl` | Automation | Internal event to processor to command to event. |
 | `automation-todo-list.em.hcl` | Automation | A to-do read model between the event and the processor. View form scenarios show when an item enters the list and when the completion event removes it. It needs an implementation of v0.6.0. |
 | `translation.em.hcl` | Translation | An `automation` whose input event belongs to an external context, translated into an internal event. |

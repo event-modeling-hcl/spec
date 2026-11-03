@@ -28,9 +28,6 @@ not introduce undocumented language behavior.
 
 - [RFC 0003: Hotspot Resolution](0003-hotspot-resolution.md) — proposed optional
   answer text, independent of the existing open/resolved status.
-- [RFC 0006: API Screens](0006-api-screens.md): proposed for v0.7.0: a
-  `kind` attribute (`"ui"` or `"api"`) on `screen`, and `api_endpoint` no
-  longer a reason for a command under `EM404`.
 
 ## Accepted
 
@@ -41,3 +38,6 @@ not introduce undocumented language behavior.
 - [RFC 0005: View Scenarios in Automations](0005-automation-view-scenarios.md):
   accepted in v0.6.0: view form scenarios for an automation, so that a to-do
   read model can be specified with Given/Then.
+- [RFC 0006: API Screens](0006-api-screens.md): accepted in v0.7.0: a `kind`
+  attribute (`"ui"` or `"api"`) on `screen`, and `api_endpoint` no longer a
+  reason for a command under `EM404`.

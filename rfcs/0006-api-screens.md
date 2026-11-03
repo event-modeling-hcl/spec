@@ -2,9 +2,10 @@
 
 ## Status
 
-Proposed for v0.7.0. "Current" in this RFC means v0.6.0. A v0.6.0
-implementation rejects the `kind` attribute with `EM000`, as it rejects every
-unsupported attribute.
+Accepted for v0.7.0. The normative rules are merged into the v0.7.0
+specification. "Current" in this RFC means v0.6.0. A v0.6.0 implementation
+rejects the `kind` attribute with `EM000`, as it rejects every unsupported
+attribute.
 
 ## 1. Summary and Motivation
 
