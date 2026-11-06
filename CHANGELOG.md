@@ -6,9 +6,18 @@ All notable changes to this project are documented in this file.
 
 ### Proposals
 
-- [RFC 0003](rfcs/0003-hotspot-resolution.md) proposes an optional hotspot
-  `resolution` string, independent of status, to preserve answers and reopened
-  decisions. It is not part of the released language.
+- [RFC 0003](rfcs/0003-hotspot-resolution.md) now proposes a hotspot
+  `resolution` reference to a decision from RFC 0007, rather than copied answer
+  text. Status stays independent. This is not part of the released language.
+- [RFC 0007](rfcs/0007-method-facts.md) proposes additive method facts for the
+  method skills: scenario `case`, `empty_history`, dispatch assertions in
+  automations, aggregate `identity`, a `lifecycle` block, `evidence` and
+  `decision` records, hotspot `kind`, `category`, `options`, and `concerns`,
+  workflow-local `field_source` blocks, and two key flags on fields. It is not
+  part of the released language.
+- RFC 0007 now covers nested field sources and stated conversions.
+  It defines `creates_aggregate` as a capability and keeps declaration
+  disagreements in separate reports. Empty-start examples omit `case`.
 
 ## [v0.7.0] - 2026-11-03
 

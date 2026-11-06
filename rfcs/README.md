@@ -26,8 +26,13 @@ not introduce undocumented language behavior.
 
 ## Proposals
 
-- [RFC 0003: Hotspot Resolution](0003-hotspot-resolution.md) — proposed optional
-  answer text, independent of the existing open/resolved status.
+- [RFC 0003: Hotspot Resolution](0003-hotspot-resolution.md): proposed optional
+  link to the decision that owns an answer, independent of open/resolved status.
+  It depends on the decision records in RFC 0007, Part C.
+- [RFC 0007: Method Facts in the Model](0007-method-facts.md): proposed
+  optional scenario cases, empty-history view scenarios, dispatch assertions,
+  stream identity and lifecycles, evidence and decision records, hotspot
+  kinds, and field sources. Each of its four parts can be accepted alone.
 
 ## Accepted
 

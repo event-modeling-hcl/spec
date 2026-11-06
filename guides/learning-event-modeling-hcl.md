@@ -1082,8 +1082,9 @@ Marking it resolved stops `EM406`; it does not delete the question or its attach
 Keep the question when it explains a decision that future readers need.
 
 [RFC 0003](../rfcs/0003-hotspot-resolution.md) proposes an optional `resolution`
-field for its answer. This is a proposal, not v0.7.0 syntax. The current CLI
-does not accept the field.
+reference to a decision that owns the answer.
+The decision records come from RFC 0007.
+These are proposals, not v0.7.0 syntax. The current CLI does not accept them.
 
 ---
 
