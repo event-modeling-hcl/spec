@@ -28,11 +28,7 @@ not introduce undocumented language behavior.
 
 - [RFC 0003: Hotspot Resolution](0003-hotspot-resolution.md): proposed optional
   link to the decision that owns an answer, independent of open/resolved status.
-  It depends on the decision records in RFC 0007, Part C.
-- [RFC 0007: Method Facts in the Model](0007-method-facts.md): proposed
-  optional scenario cases, empty-history view scenarios, dispatch assertions,
-  stream identity and lifecycles, evidence and decision records, hotspot
-  kinds, and field sources. Each of its four parts can be accepted alone.
+  It depends on the decision records of v0.8.0 (RFC 0007, Part C).
 
 ## Accepted
 
@@ -46,3 +42,7 @@ not introduce undocumented language behavior.
 - [RFC 0006: API Screens](0006-api-screens.md): accepted in v0.7.0: a `kind`
   attribute (`"ui"` or `"api"`) on `screen`, and `api_endpoint` no longer a
   reason for a command under `EM404`.
+- [RFC 0007: Method Facts in the Model](0007-method-facts.md): accepted in
+  v0.8.0, all four parts: scenario cases, empty-history view scenarios,
+  dispatch assertions, aggregate identity and lifecycles, evidence and decision
+  records, hotspot kinds, field sources, and key flags on fields.

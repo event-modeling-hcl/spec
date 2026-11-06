@@ -3,7 +3,7 @@
 
 > **Target:** after working through this guide, you should be able to run an Event Modeling conversation, identify the four slice patterns, encode the result as a valid `.em.hcl` document, and turn each important slice into precise pattern-specific scenarios (Given/When/Then for State Change; Given/Then for State View).
 >
-> **Normative language version:** Event Modeling HCL Specification **v0.7.0**.
+> **Normative language version:** Event Modeling HCL Specification **v0.8.0**.
 
 ---
 
@@ -48,13 +48,14 @@ If you can reconstruct the model after forgetting some of it, that retrieval eff
 If you learned an earlier draft, retrieve these differences before continuing:
 
 1. **One edge, one canonical spelling.** Workflow-local sources use `to`; catalog Events are consumed through the receiver's `from`. Reverse spellings are invalid.
-2. **State View scenarios are GIVEN -> THEN.** They have one or more Event `given` steps, **no `when`**, and one or more Read Model / Error `then` steps. There is no `query` concept.
+2. **State View scenarios are GIVEN -> THEN.** They have one or more Event `given` steps, **no `when`**, and one or more Read Model / Error `then` steps. There is no `query` concept. Since v0.8.0, `empty_history = true` states a view before any event, with no `given` step.
 3. **Titles are optional and never derived.** When you omit `title`, the title is absent. Tools show the label as the identity. Write `title` only when you want human wording.
 4. **Validation has profiles and stable diagnostics.** Use `workshop`, `valid` (default), or `strict`; diagnostics use stable `EMxxx` codes. A profile never stops tools from receiving a model that has no core error.
 5. **Formatting and the typed IR are first-class.** `fmt` canonicalizes source presentation, while downstream tools consume the validated typed model rather than raw HCL.
 6. **The `board` block sets the story order.** Every model has exactly one `board { workflows = [...] }`. File names, block positions, and chapters never order the model.
 7. **Every field states its type.** Each `field` and `subfield` needs `type`. Nothing is inferred from the name.
 8. **There is no `translation` keyword.** A Translation is an `automation` that consumes an Event from an external bounded context.
+9. **v0.8.0 adds method facts.** All are optional: scenario `case`, `empty_history`, dispatch assertions, aggregate `identity`, `lifecycle`, `evidence_source`, `evidence`, `decision`, hotspot kinds, `field_source`, and two key flags on fields. None of them adds a flow edge or a board position.
 
 ---
 
@@ -201,7 +202,7 @@ automation "add_weather_forecast" {
 }
 ```
 
-This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.7.0; it is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
+This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.8.0. It is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
 
 ---
 
@@ -513,12 +514,13 @@ Do not let the precision of HCL pull implementation detail *back into* the disco
 
 ## 10. The document model
 
-A `.em.hcl` model contains four broad categories:
+A `.em.hcl` model contains five broad categories:
 
 ```text
 catalog declarations
 story (the board)
 workshop notation
+stream facts
 workflows
 ```
 
@@ -543,6 +545,12 @@ Inside a bounded context:
 
 - `chapter`
 - `hotspot`
+- `evidence_source` and `evidence`
+- `decision`
+
+### Stream facts
+
+- `lifecycle` (see section 14)
 
 ### Workflows
 
@@ -552,7 +560,7 @@ Inside a bounded context:
 
 Translation is not a separate keyword. It is an `automation` that consumes an external Event.
 
-A current v0.7.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
+A current v0.8.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
 
 ### Source syntax vs typed model
 
@@ -669,9 +677,11 @@ That is a string, not a typed reference.
 | field type | `field_type.pet_management.pet_id` |
 | local field type while inside owning context | `field_type.pet_id` |
 | local workflow element | `command.add_pet` |
-| workflow-qualified element for hotspot | `command.add_pet.add_pet_command` |
+| workflow-qualified element for a record | `command.add_pet.add_pet_command` |
+| field of an element | `command.add_pet.field.pet_name` |
+| lifecycle state for a record | `state.pet.registered` |
 
-The last form is useful when a top-level hotspot needs to point into a particular workflow.
+The workflow-qualified form is useful when a top-level record (`hotspot`, `evidence`, or `decision`) needs to point into a particular workflow. Section 17 explains field references.
 
 ---
 
@@ -727,7 +737,7 @@ aggregate "pet" {
 }
 ```
 
-`title` and `description` are optional for aggregates in v0.7.0.
+`title` and `description` are optional for aggregates in v0.8.0.
 
 Commands and Events may reference aggregates, and they may declare aggregate dependencies when behavior spans another consistency boundary:
 
@@ -736,6 +746,62 @@ aggregate_dependencies = [aggregate.owner_management.owner]
 ```
 
 Do not treat aggregates as a substitute for Event Modeling. The behavior timeline still comes first.
+
+### Stream identity
+
+A stream is the history of the events of one aggregate instance. `identity` names the field type that tells one stream from another:
+
+```hcl
+aggregate "booking" {
+  identity = field_type.booking_id
+}
+```
+
+Then every Event with `aggregate = aggregate.booking` must carry a top-level field of that field type. A `fields` list entry `field_type.booking_id` counts. A field named `booking_id` with the type `"UUID"` does not count. A missing identity field is `EM018`.
+
+### Lifecycle
+
+A `lifecycle` is a top-level block. It lists the states of a stream and the moves between them:
+
+```hcl
+lifecycle "booking" {
+  aggregate = aggregate.booking.booking
+
+  state "open" {
+    path = "main"
+  }
+
+  state "canceled" {
+    end  = true
+    path = "cancel"
+  }
+
+  transition "cancel_booking" {
+    command = command.cancel_booking.cancel_booking
+    events  = [event.booking.booking_canceled]
+    before  = [state.open]
+    after   = state.canceled
+  }
+
+  invalid_transition "cancel_canceled_booking" {
+    command = command.cancel_booking.cancel_booking
+    reason  = "A canceled booking cannot be canceled again."
+    before  = [state.canceled]
+  }
+}
+```
+
+Notice:
+
+1. `aggregate`, `command`, and `events` use qualified forms.
+2. `state.<id>` works only inside its lifecycle. A record outside it writes `state.booking.open`.
+3. `before = []` states that the transition starts the stream.
+4. An `invalid_transition` is the source of a `state_violation` scenario.
+5. A lifecycle adds no flow edge. The validator does not compare it with the edges or with the scenarios.
+
+A broken lifecycle is `EM017`: a second lifecycle for one aggregate, no `state`, an empty `events` or invalid `before` list, one state and command pair that is both valid and invalid, or a transition Event of another aggregate.
+
+On a Command, `creates_aggregate = true` states that at least one successful outcome creates a stream. It does not require a lifecycle.
 
 ---
 
@@ -787,7 +853,7 @@ field "request_id" {
 
 A `field_type` declaration always states an explicit built-in type.
 
-Supported built-in types in v0.7.0:
+Supported built-in types in v0.8.0:
 
 `String`, `Boolean`, `Double`, `Decimal`, `Long`, `Custom`, `Date`, `DateTime`, `UUID`, `Int`.
 
@@ -806,6 +872,19 @@ pii = true
 ```
 
 for personally identifiable information.
+
+### Correlation and deduplication keys
+
+Two optional flags mark the fields that link and deduplicate outside facts:
+
+```hcl
+field "payment_reference" {
+  type              = "String"
+  deduplication_key = true
+}
+```
+
+`correlation_key = true` states that the value links an outside fact to an entity of your system. `deduplication_key = true` states that a second delivery with the same value records no new fact. Write them on `field` and `subfield` blocks, not on a `field_type`. They add no diagnostic.
 
 ---
 
@@ -895,6 +974,28 @@ When unsure where an edge goes, ask:
 
 If the source is a workflow element, put `to` on it. If the source is a catalog Event, put `from` on the receiving workflow element.
 
+### Field references and field sources
+
+A field reference names one field of an element. Write the element reference, then `.field.`, then the field name. Add `.field.<name>` again for each subfield:
+
+```text
+event.booking.booking_opened.field.guest_name
+command.open_booking.field.address.field.city
+```
+
+A field reference names a field definition, not a value. It has no index such as `[0]`.
+
+A `field_source` block in a workflow states where the value of one field comes from:
+
+```hcl
+field_source {
+  inputs = [screen.booking_form.field.name]
+  target = command.open_booking.field.guest_name
+}
+```
+
+The rule follows the edges. Each input element must reach the target element along one canonical edge of the same workflow. An Event or Command field takes exactly one input. A Read Model, Screen, or Processor field can take several. Write the conversion or derivation rule in `description`. The language does not execute it. A broken field source is `EM202`.
+
 # Part V — Scenarios: make the slice testable
 
 ## 18. Scenario grammar is pattern-specific
@@ -906,13 +1007,30 @@ The important change is that **not every pattern has a `when` step**:
 | Workflow | Given | When | Then | Cardinality |
 |---|---|---|---|---|
 | State Change | Event | Command | Event or Error | zero or more `given`, exactly one `when`, one or more `then` |
-| State View | Event | **none** | Read Model or Error | one or more `given`, **zero `when`**, one or more `then` |
-| Automation, action form (including Translation) | Event or Read Model | Processor or Command | Event or Error | exactly one `when`, one or more `then` |
-| Automation, view form | Event | **none** | Read Model of the same automation, or Error | one or more `given`, **zero `when`**, one or more `then` |
+| State View | Event | **none** | Read Model or Error | one or more `given` (or none with `empty_history = true`), **zero `when`**, one or more `then` |
+| Automation, action form (including Translation) | Event or Read Model | Processor or Command | Event or Error, and Command when `when` is a Processor | exactly one `when`, one or more `then` |
+| Automation, view form | Event | **none** | Read Model of the same automation, or Error | one or more `given` (or none with `empty_history = true`), **zero `when`**, one or more `then` |
 
 Each step has exactly one typed target. `error` is a literal string.
 
 There is **no `query` target or Query concept** in the language.
+
+### Scenario cases
+
+`case` states the kind of business rule that one scenario covers. It helps a reader and a coverage tool count the cases of each Command and each Read Model:
+
+```hcl
+scenario "canceled_booking_is_not_confirmed" {
+  case = "state_violation"
+
+  given { event = event.booking.booking_opened }
+  given { event = event.booking.booking_canceled }
+  when  { command = command.confirm_booking }
+  then  { error = "A canceled booking cannot be confirmed." }
+}
+```
+
+Command scenarios (`state_change` and the automation action form) use `happy_path`, `variant`, `refused_input`, `state_violation`, `business_duplicate`, `limit`, `authorization`, `alternative_path`, `external_failure`, or `compensation`. View scenarios (`state_view` and the automation view form) use `appear`, `change`, or `disappear`. A case from the wrong group is `EM304`. The validator does not compare the case with the steps.
 
 ## 19. State Change scenario
 
@@ -985,7 +1103,24 @@ scenario "registered_student_needs_welcome" {
 }
 ```
 
-A State View scenario must have at least one Event `given`, **no `when` blocks**, and one or more `then` steps. A `query = ...` attribute is unknown syntax and is rejected.
+A State View scenario must have at least one Event `given`, **no `when` blocks**, and one or more `then` steps, unless it states an empty start (see below). A `query = ...` attribute is unknown syntax and is rejected.
+
+### Empty starting history
+
+To state what a view shows before any event, write `empty_history = true` and no `given` step:
+
+```hcl
+scenario "no_booking_yet" {
+  empty_history = true
+
+  then {
+    expect_empty_list = true
+    readmodel         = readmodel.open_bookings
+  }
+}
+```
+
+A `given` step together with `empty_history = true` is `EM301`. `empty_history` works on `state_view` scenarios and automation view form scenarios. On other scenarios it is `EM304`.
 
 ## 21. Automation scenarios (including Translation)
 
@@ -996,7 +1131,7 @@ An action form scenario specifies what the automation does. It is the same for a
 - `given` targets an Event or Read Model;
 - there is exactly one `when`;
 - `when` targets a Processor or Command;
-- `then` targets an Event or Error.
+- `then` targets an Event or Error. If `when` targets a Processor, `then` can also target a Command of the same automation.
 
 This lets the scenario specify machine-driven behavior without inventing a fake human Screen.
 
@@ -1010,7 +1145,7 @@ scenario "confirmation_is_requested" {
 
 A view form scenario (since v0.6.0) specifies the to-do list of the automation. It has the shape of a State View scenario:
 
-- `given` targets an Event, and there is at least one;
+- `given` targets an Event. There is at least one, unless `empty_history = true`.
 - there is no `when`;
 - `then` targets a Read Model of the same automation, or an Error.
 
@@ -1028,6 +1163,35 @@ scenario "confirmed_order_leaves_the_list" {
 ```
 
 A view form scenario does not run the processor. A `then` Event in a scenario without `when` is `EM303`.
+
+### Dispatch and no-dispatch assertions
+
+In an action form scenario whose `when` targets a Processor, a `then` Command step states that the Processor issues that Command:
+
+```hcl
+scenario "payment_becomes_deposit" {
+  given { event = event.payments.payment_received }
+  when  { processor = processor.deposit_translator }
+  then  { command = command.record_deposit }
+}
+```
+
+`expect_no_dispatch = true` states the opposite: the Processor does not issue the Command in this situation:
+
+```hcl
+then {
+  expect_no_dispatch = true
+  command            = command.record_deposit
+}
+```
+
+Notice:
+
+1. Use the local form `command.<id>`. A Command of another workflow is `EM101`.
+2. A `then` Command after a `when` Command, or in a `state_change` or `state_view` scenario, is `EM303`.
+3. `expect_no_dispatch` on another step, or with fields on the same step, is `EM304`.
+4. One scenario that both issues and does not issue the same Command is `EM305`.
+5. The validator does not require a `processor.to` edge to the Command.
 
 # Part VI — Workshop notation in HCL
 
@@ -1061,7 +1225,7 @@ These declarations can own bounded contexts and encode the ownership knowledge d
 
 ---
 
-## 24. Hotspots
+## 24. Hotspots, evidence, and decisions
 
 Do not guess when the domain is unclear.
 
@@ -1081,10 +1245,65 @@ The visual workshop uses red notes; HCL uses a `hotspot` block.
 Marking it resolved stops `EM406`; it does not delete the question or its attachment.
 Keep the question when it explains a decision that future readers need.
 
+### Kinds of hotspots
+
+A hotspot can state its kind, its category, the answers on offer, and the part of the model that a request concerns:
+
+```hcl
+hotspot "refund_rule" {
+  kind     = "assumption"
+  category = "rule"
+  question = "Does the guest lose the deposit after a cancellation?"
+  options  = ["The guest loses the deposit.", "The guest gets the deposit back."]
+  on       = command.cancel_booking.cancel_booking
+}
+```
+
+`kind` is `"question"` (the default), `"assumption"`, or `"request"`. A request needs `concerns`, for example `concerns = "scenario"`. Other kinds must not have `concerns`. `category` is one of `"action"`, `"data"`, `"next"`, `"rule"`, `"example"`, `"view"`, `"who"`, and `"time"`. Each `options` string must not be empty. Only `status` controls `EM406`.
+
+### Evidence
+
+An `evidence_source` names a place that facts come from. An `evidence` record states that the source supports one model part, and how certain that is:
+
+```hcl
+evidence_source "booking_policy" {
+  kind     = "document"
+  location = "docs/booking-policy.pdf"
+}
+
+evidence "canceled_booking_rule" {
+  certainty = "stated"
+  location  = "section 2, page 3"
+  source    = evidence_source.booking_policy
+  on        = invalid_transition.booking.confirm_canceled_booking
+}
+```
+
+`certainty` is `"stated"`, `"implied"`, or `"assumed"`. A `"stated"` or `"implied"` record needs a `source`. An `"assumed"` record can omit it. Evidence never changes a diagnostic.
+
+### Decisions
+
+A `decision` records one choice that shapes the model, and its reason:
+
+```hcl
+decision "one_open_bookings_list" {
+  kind      = "accepted_debt"
+  signal    = "EM403"
+  statement = "The open bookings list reads two events."
+  reason    = "The guest sees one list. A split gives two lists with one purpose."
+  on        = readmodel.open_bookings.open_bookings
+}
+```
+
+`kind` is `"choice"` (the default) or `"accepted_debt"`. Only accepted debt can name a `signal`. The decision does not remove the signal or change its severity. Omit `on` for a decision about the whole model. A decision cannot attach to a hotspot.
+
+### What a record can point at
+
+`hotspot`, `evidence`, and `decision` use the same `on` targets: catalog items, workflows, owners, actors, workflow-qualified elements, lifecycle parts such as `transition.booking.cancel_booking`, and field references. A hotspot and evidence can also name a decision. Evidence can also name a hotspot. Another kind is `EM101`.
+
 [RFC 0003](../rfcs/0003-hotspot-resolution.md) proposes an optional `resolution`
-reference to a decision that owns the answer.
-The decision records come from RFC 0007.
-These are proposals, not v0.7.0 syntax. The current CLI does not accept them.
+reference from a hotspot to a decision that owns the answer.
+It is a proposal, not v0.8.0 syntax. The current CLI does not accept it.
 
 ---
 
@@ -1872,7 +2091,7 @@ Answer aloud:
 
 ---
 
-# Part XVI — Current v0.7.0 boundaries
+# Part XVI — Current v0.8.0 boundaries
 
 The current specification explicitly does **not** provide:
 
@@ -1886,6 +2105,8 @@ The current specification explicitly does **not** provide:
 - inferred causal relationships that were not authored;
 - types or titles inferred from labels;
 - story order from file names, block positions, or chapters.
+- a formula language. A `field_source` states its rule as prose.
+- consistency reports inside `validate`. A tool compares lifecycles or dispatch assertions with the edges outside validation.
 
 That matters when designing repository tooling. A folder is one model, and its IDs are global. If you need two models, use two folders. A reference cannot point from one folder model into another.
 
@@ -2077,7 +2298,7 @@ automation "workflow_id" {
 
 - **Event Modeling Cheat Sheet**, Nebulit / eventmodelers.ai: https://eventmodelers.ai/cheatsheet/
 - **Event Modeling Cheat Sheet PDF** supplied with this guide request.
-- **Event Modeling HCL Specification v0.7.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
+- **Event Modeling HCL Specification v0.8.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
 - **Migrating to v0.2.0** informed the before/after authoring guidance. [Migrating to v0.5.0](migrating-v0.4.md) covers the current breaking change.
 - The supplied `complete.em.hcl` was used as an executable reference for canonical flow and model structure.
 

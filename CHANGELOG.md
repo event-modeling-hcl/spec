@@ -7,17 +7,49 @@ All notable changes to this project are documented in this file.
 ### Proposals
 
 - [RFC 0003](rfcs/0003-hotspot-resolution.md) now proposes a hotspot
-  `resolution` reference to a decision from RFC 0007, rather than copied answer
-  text. Status stays independent. This is not part of the released language.
-- [RFC 0007](rfcs/0007-method-facts.md) proposes additive method facts for the
-  method skills: scenario `case`, `empty_history`, dispatch assertions in
-  automations, aggregate `identity`, a `lifecycle` block, `evidence` and
-  `decision` records, hotspot `kind`, `category`, `options`, and `concerns`,
-  workflow-local `field_source` blocks, and two key flags on fields. It is not
-  part of the released language.
-- RFC 0007 now covers nested field sources and stated conversions.
-  It defines `creates_aggregate` as a capability and keeps declaration
-  disagreements in separate reports. Empty-start examples omit `case`.
+  `resolution` reference to a decision record of v0.8.0, rather than copied
+  answer text. Status stays independent. This is not part of the released
+  language.
+
+## [v0.8.0] - 2026-11-06
+
+v0.8.0 implements all four parts of RFC 0007 (Method Facts in the Model). It is
+additive. Every valid v0.7.0 model stays valid, keeps its meaning, and keeps
+its diagnostic codes and severities. No migration is necessary.
+
+### Added
+
+- Scenario `case`: a closed list of command cases and read model cases. A case
+  from the wrong group is `EM304`.
+- `empty_history = true` on a `state_view` scenario or an `automation` view
+  form scenario: a view before any event, with no `given` step.
+- Dispatch assertions: a `then` command step in an `automation` action form
+  scenario whose `when` step targets a processor, and `expect_no_dispatch`.
+  New core codes `EM304` and `EM305`.
+- Aggregate `identity` and core code `EM018`.
+- A top-level `lifecycle` block with `state`, `transition`, and
+  `invalid_transition` blocks, and core code `EM017`.
+- Top-level `evidence_source`, `evidence`, and `decision` records, and one set
+  of attach targets for `hotspot`, `evidence`, and `decision`.
+- Hotspot `kind`, `category`, `options`, and `concerns`.
+- Field references (`<element>.field.<name>`, with nested subfields), the
+  workflow-local `field_source` block, and core code `EM202`.
+- `correlation_key` and `deduplication_key` on `field` and `subfield`.
+- New typed IR fields, with exact JSON keys, and a formatter order for each new
+  attribute.
+- [`examples/method-facts.em.hcl`](examples/method-facts.em.hcl) uses all four
+  parts.
+
+### Changed
+
+- Core codes are `EM000` to `EM305`. `EM007`, `EM101`, `EM301`, and `EM303`
+  cover the new constructs.
+- `creates_aggregate` states that at least one successful outcome creates a
+  stream.
+- The learning guide teaches the new constructs.
+- The typed IR of every hotspot holds its effective kind in `hotspot_kind`,
+  `"question"` when `kind` is omitted. Every other new IR field is absent or
+  empty in a v0.7.0 model.
 
 ## [v0.7.0] - 2026-11-03
 

@@ -2,13 +2,13 @@
 
 ## Status
 
-Proposed. This RFC describes an additive revision of `.em.hcl`. "Current" in
-this RFC means v0.7.0.
+Accepted in v0.8.0 (2026-11-06), all four parts, A to D. The specification
+`eventmodeling.hclspec.md` holds the normative text. "Current" in this RFC
+means v0.7.0. The rest of this RFC is the record of the proposal.
 
-The RFC has four parts, A to D. The language owners can accept each part
-alone. Section 6.5 gives the order in which the parts depend on each other.
-A v0.7.0 implementation rejects every new construct in this RFC. Appendix A
-lists the probes that show this.
+The RFC has four parts, A to D. Section 6.5 gives the order in which the parts
+depend on each other. A v0.7.0 implementation rejects every new construct in
+this RFC. Appendix A lists the probes that show this.
 
 ## 1. Summary and Motivation
 

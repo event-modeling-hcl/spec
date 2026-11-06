@@ -414,7 +414,7 @@ TRANSLATION    EXTERNAL EVENT → TODO-LIST READ MODEL → TRANSLATION AUTOMATIO
 
 An "internal" slice may legitimately have no screen (e.g. automation-only); don't flag a missing screen if the slice is intentionally internal.
 
-In Event Modeling HCL (`.em.hcl`, v0.7.0) the four patterns map to three workflow keywords: `state_change`, `state_view`, and `automation`. A translation is written as an `automation` whose input event belongs to a bounded context with `external = true`; there is no separate `translation` keyword. The view specification of an automation todo list is an `automation` scenario without a `when` step. A request or response of a public API is a `screen` with `kind = "api"`; it names the actor that decides.
+In Event Modeling HCL (`.em.hcl`, v0.8.0) the four patterns map to three workflow keywords: `state_change`, `state_view`, and `automation`. A translation is written as an `automation` whose input event belongs to a bounded context with `external = true`; there is no separate `translation` keyword. The view specification of an automation todo list is an `automation` scenario without a `when` step. A request or response of a public API is a `screen` with `kind = "api"`; it names the actor that decides.
 
 ### 4.3 Valid transitions between slices
 
