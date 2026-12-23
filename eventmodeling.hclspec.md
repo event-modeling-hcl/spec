@@ -1071,6 +1071,9 @@ order of their IDs. The `events` and `before` lists of a transition, the
 `state.<id>`. The keys `hotspot_kind`, `source_kind`, and `decision_kind` are
 not `kind`, because the IR already uses `kind` for the block kind.
 
+The `status` of a hotspot in the IR is its effective status: `"open"` when the
+source omits it. The formatter never adds it to the source.
+
 A field reference in the IR is an object:
 
 ```json
@@ -1196,6 +1199,10 @@ One rule changed after v0.8.0, and its release version is open (RFC 0009).
 `EM405` now needs two or more scenarios in the model. A v0.8.0 model with
 exactly one scenario can lose that signal. Core validity does not change, and
 no migration is necessary.
+
+One IR value changed after v0.8.0. The `status` of a hotspot that omits it is
+now `"open"`, where the v0.8.0 text did not state a value. A tool that reads an
+absent `status` as open gives the same result.
 
 This language does not define cross-folder references, modules, JSON
 conversion, context maps, or inferred causality.

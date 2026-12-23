@@ -826,8 +826,8 @@ scenario "ir_holds_every_fact" {
   vary              = [dp.ir_shape]
   expect_affected   = [fr.tool_model]
   expect_unaffected = [fr.typed_integrity, fr.pattern_behavior]
-  steps             = ["Load `examples/method-facts.em.hcl` and write the typed IR as JSON.", "Compare each block, attribute, and flow edge of the source with the IR.", "Compare the JSON keys with the section Typed IR and Formatting of the specification.", "Remove a `title` and load the model again."]
-  description       = "The IR holds each fact of the source under the specified key. Each edge runs from its source to its target, and an edge from a catalog event has the `external` value of its context. The removed title is absent."
+  steps             = ["Load `examples/method-facts.em.hcl` and write the typed IR as JSON.", "Compare each block, attribute, and flow edge of the source with the IR.", "Compare the JSON keys with the section Typed IR and Formatting of the specification.", "Remove a `title` and load the model again.", "Read the `status` of a hotspot that omits it."]
+  description       = "The IR holds each fact of the source under the specified key. Each edge runs from its source to its target, and an edge from a catalog event has the `external` value of its context. The removed title is absent. The omitted hotspot status is `open` in the IR."
   origin            = "proposed"
   cites             = source.spec
 }

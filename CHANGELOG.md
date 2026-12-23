@@ -9,6 +9,8 @@ All notable changes to this project are documented in this file.
 - `EM405` (shelf) needs two or more scenarios in the model
   ([RFC 0009](rfcs/0009-shelf-signal-minimum.md)). A model with exactly one
   scenario no longer gets this signal. Core validity does not change.
+- The typed IR of a hotspot holds its effective `status`: `"open"` when the
+  source omits it.
 
 ### Clarified
 
