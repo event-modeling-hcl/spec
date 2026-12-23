@@ -1,5 +1,6 @@
 # Logical module responsibilities and runtime composition.
-# Source: RFC 0004 sections 4.4 and 4.5, and RFC 0007 section 4.1.
+# Source: RFC 0004 sections 4.4 and 4.5, RFC 0007 section 4.1, and RFC 0011
+# section 4.
 #
 # These are logical responsibilities, not separate services. All state is per
 # load, except the formatter output. A tool must not combine declarations
@@ -160,7 +161,7 @@ module "binding" {
 }
 
 module "pattern_rules" {
-  realizes          = [dp.element_sets, dp.edge_tables, dp.state_change_production, dp.state_view_production, dp.action_form, dp.view_form, dp.issuer_edges, dp.screen_actor, dp.screen_kind, dp.interface_address, dp.issuer_signal_rule, dp.connection_rules, dp.scenario_spread_rule, dp.case_list, dp.empty_history_mark, dp.dispatch_steps, dp.field_source_block]
+  realizes          = [dp.element_sets, dp.edge_tables, dp.state_change_production, dp.state_view_production, dp.action_form, dp.view_form, dp.issuer_edges, dp.screen_actor, dp.screen_kind, dp.interface_address, dp.issuer_signal_rule, dp.connection_rules, dp.scenario_spread_rule, dp.case_list, dp.error_kind, dp.empty_history_mark, dp.dispatch_steps, dp.field_source_block]
   inputs            = ["Bound workflows."]
   outputs           = ["Pattern diagnostics.", "The judgment signals `EM401` to `EM405`, without severity.", "Scenario facts and field sources."]
   owns_state        = [state.connection_signals, state.issuer_signals, state.scenario_spread_signal, state.field_sources]
@@ -185,6 +186,8 @@ module "pattern_rules" {
     fr.scenario_spread_signal.criterion.reports_one_sided_scenarios,
     fr.scenario_case.criterion.closed_case_list,
     fr.scenario_case.criterion.case_edit_isolated,
+    fr.refusal_name.criterion.name_apart_from_text,
+    fr.refusal_name.criterion.name_checked,
     fr.empty_view_history.criterion.empty_start_stated,
     fr.empty_view_history.criterion.missing_given_fails,
     fr.dispatch_assertions.criterion.dispatch_stated,
@@ -192,7 +195,7 @@ module "pattern_rules" {
     fr.field_sources.criterion.sources_along_edges,
     fr.field_sources.criterion.no_formulas,
   ]
-  cites             = [source.rfc_0004, source.rfc_0005, source.rfc_0006, source.rfc_0007]
+  cites             = [source.rfc_0004, source.rfc_0005, source.rfc_0006, source.rfc_0007, source.rfc_0011]
 }
 
 module "board_projection" {

@@ -73,9 +73,9 @@ fr "tool_model" {
   # owner decided that this requirement alone says what the IR holds.
   # Otherwise, a change of the IR shape breaks the requirement of each fact.
   criterion "facts_readable_from_ir" {
-    statement = "The IR holds each semantic attribute as stated, and it holds presentation data apart from the semantic fields. It holds the case of each scenario, so that a tool counts the cases from the IR alone. It holds the effective kind and the effective status of each hotspot, and both key flags of each field."
+    statement = "The IR holds each semantic attribute as stated, and it holds presentation data apart from the semantic fields. It holds the case of each scenario, so that a tool counts the cases from the IR alone. It holds the effective kind and the effective status of each hotspot, and both key flags of each field. It holds the error kind of each error step that states one."
     origin    = "source"
-    cites     = [source.spec, source.rfc_0007]
+    cites     = [source.spec, source.rfc_0007, source.rfc_0011]
   }
 }
 

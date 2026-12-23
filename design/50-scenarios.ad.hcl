@@ -1,10 +1,11 @@
 # Acceptance and change scenarios.
 #
 # Sources: RFC 0001 section 5.3, RFC 0004 section 5.3, RFC 0005 section 5,
-# RFC 0006 section 5.4, RFC 0007 section 6.9, and selected rows of RFC 0007
-# section 5.2. These are acceptance procedures. A declaration here does not
-# state that a run occurred or passed. Rows about JSON import and export and
-# about `migrate` are outside the design boundary and are not translated. From
+# RFC 0006 section 5.4, RFC 0007 section 6.9, selected rows of RFC 0007
+# section 5.2, and RFC 0011 section 5. These are acceptance procedures. A
+# declaration here does not state that a run occurred or passed. Rows about
+# JSON import and export and about `migrate` are outside the design boundary
+# and are not translated. From
 # RFC 0007 section 5.2, only rows that cover a leaf requirement without
 # another covering scenario are translated.
 
@@ -928,4 +929,36 @@ scenario "dispatch_rows" {
   steps             = ["In an action form scenario whose `when` step targets a processor, add a `then` step with a local command that the processor does not flow to.", "Set `expect_no_dispatch = true` on that step.", "Add a second `then` step that names the same command without the attribute.", "Change the `when` step to a command."]
   description       = "The first two loads are valid, and no edge is necessary. The contradiction is `EM305`. A `then` command step after a command `when` step is `EM303`."
   cites             = [source.rfc_0007, source.spec]
+}
+
+# ---------------------------------------------------------------------------
+# RFC 0011 section 5
+# ---------------------------------------------------------------------------
+
+scenario "error_kind_rows" {
+  kind              = "operational"
+  verifies          = [fr.refusal_name.criterion.name_apart_from_text, fr.refusal_name.criterion.name_checked]
+  vary              = [dp.error_kind]
+  expect_affected   = [fr.refusal_name]
+  expect_unaffected = [fr.pattern_behavior, fr.scenario_case, fr.typed_integrity, fr.team_policy]
+  steps             = ["Load a `state_change` scenario whose `then` step has `error` and `error_kind = \"insufficient_funds\"`, and read the step in the IR.", "Change only the text of `error` and read the step again.", "Remove `error_kind` and read the step again.", "Set `error_kind = \"Insufficient Funds\"`, and in another load `error_kind = \"\"`.", "Set `error_kind = true`.", "Set `error_kind` on a `given` event step, on a `then` event step, and on a `then` command step of an action form scenario whose `when` step targets a processor.", "Set `error_kind` on the `error` step of a view scenario."]
+  description       = "The first two loads are valid, and the name stays the same. The third load is valid, and the name is absent. The bad spelling and the empty string are `EM003`. The Boolean value is `EM007`. Each step with another legal target is `EM304`. The view scenario is valid."
+  cites             = [source.rfc_0011, source.spec]
+}
+
+scenario "error_kind_on_misplaced_target" {
+  kind        = "failure"
+  steps       = ["Put `error` and `error_kind` on a `given` step.", "Put `error_kind` on a `then` step without a target.", "Put `error_kind` on a `then` command step of a `state_change` scenario."]
+  description = "`EM303`, `EM302`, and `EM303`, without an additional `EM304`. The row checks only the codes of the step."
+  cites       = [source.rfc_0011, source.spec]
+}
+
+scenario "equal_error_kinds" {
+  kind              = "change"
+  vary              = [dp.error_kind]
+  expect_unaffected = [fr.typed_integrity, fr.scenario_case, fr.team_policy]
+  steps             = ["Give two error steps of one workflow the same `error_kind` and different texts.", "Give one of them another `error_kind`.", "Run `emhcl validate` after each step."]
+  description       = "Valid in both loads, without a diagnostic. The validator does not compare the values."
+  under             = context.accepted_edits
+  cites             = [source.rfc_0011, source.spec]
 }
