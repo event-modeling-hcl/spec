@@ -3,7 +3,7 @@
 
 > **Target:** after working through this guide, you should be able to run an Event Modeling conversation, identify the four slice patterns, encode the result as a valid `.em.hcl` document, and turn each important slice into precise pattern-specific scenarios (Given/When/Then for State Change; Given/Then for State View).
 >
-> **Normative language version:** Event Modeling HCL Specification **v0.9.0**.
+> **Normative language version:** Event Modeling HCL Specification **v0.10.0**.
 
 ---
 
@@ -52,7 +52,7 @@ If you learned an earlier draft, retrieve these differences before continuing:
 3. **Titles are optional and never derived.** When you omit `title`, the title is absent. Tools show the label as the identity. Write `title` only when you want human wording.
 4. **Validation has profiles and stable diagnostics.** Use `workshop`, `valid` (default), or `strict`; diagnostics use stable `EMxxx` codes. A profile never stops tools from receiving a model that has no core error.
 5. **Formatting and the typed IR are first-class.** `fmt` canonicalizes source presentation, while downstream tools consume the validated typed model rather than raw HCL.
-6. **The `board` block sets the story order.** Every model has exactly one `board { workflows = [...] }`. File names, block positions, and chapters never order the model.
+6. **The `board` block sets the story order.** Every model has exactly one `board { workflows = [...] }`. File names, block positions, chapters, and parts never order the model.
 7. **Every field states its type.** Each `field` and `subfield` needs `type`. Nothing is inferred from the name.
 8. **There is no `translation` keyword.** A Translation is an `automation` that consumes an Event from an external bounded context.
 9. **v0.8.0 adds method facts.** All are optional: scenario `case`, `empty_history`, dispatch assertions, aggregate `identity`, `lifecycle`, `evidence_source`, `evidence`, `decision`, hotspot kinds, `field_source`, and two key flags on fields. None of them adds a flow edge or a board position.
@@ -203,7 +203,7 @@ automation "add_weather_forecast" {
 }
 ```
 
-This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.9.0. It is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
+This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.10.0. It is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
 
 ---
 
@@ -545,6 +545,7 @@ Inside a bounded context:
 ### Workshop notation
 
 - `chapter`
+- `part`
 - `hotspot`
 - `evidence_source` and `evidence`
 - `decision`
@@ -561,7 +562,7 @@ Inside a bounded context:
 
 Translation is not a separate keyword. It is an `automation` that consumes an external Event.
 
-A current v0.9.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
+A current v0.10.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
 
 ### Source syntax vs typed model
 
@@ -596,7 +597,7 @@ event "payment_failed" {
 }
 ```
 
-Required semantic data stays required: for example `readmodel.question`, `actor.auth_required`, field and subfield `type`, hotspot `question`, and board and chapter `workflows`.
+Required semantic data stays required: for example `readmodel.question`, `actor.auth_required`, field and subfield `type`, hotspot `question`, board and chapter `workflows`, and part `chapters`.
 
 ### The board is the story order
 
@@ -615,7 +616,7 @@ board {
 }
 ```
 
-A model has exactly one `board` block (`EM015`). Each entry names an existing workflow, and an entry may appear only once (`EM016`). The board is the only source of story order. Top-level block position, file names, and chapters never order the model.
+A model has exactly one `board` block (`EM015`). Each entry names an existing workflow, and an entry may appear only once (`EM016`). The board is the only source of story order. Top-level block position, file names, chapters, and parts never order the model.
 
 The list may omit workflows. A workflow that the board omits is **off-board**: it is part of the model and passes every rule, but it is not in the story sequence. No profile reports it. So you can add a workflow first and put it on the board later.
 
@@ -635,7 +636,7 @@ clinic/
   pet-directory.em.hcl
 ```
 
-A folder with only one `.em.hcl` file works exactly like that file. Section 25 tells how chapters group workflows.
+A folder with only one `.em.hcl` file works exactly like that file. Section 25 tells how chapters group workflows and how parts group chapters.
 
 ## 12. Typed references: the most important HCL syntax habit
 
@@ -738,7 +739,7 @@ aggregate "pet" {
 }
 ```
 
-`title` and `description` are optional for aggregates in v0.9.0.
+`title` and `description` are optional for aggregates in v0.10.0.
 
 Commands and Events may reference aggregates, and they may declare aggregate dependencies when behavior spans another consistency boundary:
 
@@ -854,7 +855,7 @@ field "request_id" {
 
 A `field_type` declaration always states an explicit built-in type.
 
-Supported built-in types in v0.9.0:
+Supported built-in types in v0.10.0:
 
 `String`, `Boolean`, `Double`, `Decimal`, `Long`, `Custom`, `Date`, `DateTime`, `UUID`, `Int`.
 
@@ -1319,11 +1320,11 @@ decision "one_open_bookings_list" {
 
 [RFC 0003](../rfcs/0003-hotspot-resolution.md) proposes an optional `resolution`
 reference from a hotspot to a decision that owns the answer.
-It is a proposal, not v0.9.0 syntax. The current CLI does not accept it.
+It is a proposal, not v0.10.0 syntax. The current CLI does not accept it.
 
 ---
 
-## 25. Chapters
+## 25. Chapters and parts
 
 A chapter names a group of workflows. Its `workflows` list is a **set**: the order of the entries has no meaning.
 
@@ -1347,6 +1348,26 @@ The rules:
 - A chapter may contain off-board workflows.
 
 Chapters never change the board, and the board never changes chapters. A grouped view may filter the board sequence by chapter, but the story order always comes from the `board` block. The workflows of one chapter do not need to be next to each other on the board.
+
+### Parts
+
+A model with many chapters can group them. A `part` names a group of chapters, as the parts of a book do. Its `chapters` list is also a **set**.
+
+```hcl
+part "clinic_records" {
+  title    = "Clinic Records"
+  chapters = [chapter.pet_registration]
+}
+```
+
+The rules are the rules of a chapter, one level up:
+
+- The `chapters` list must not be empty (`EM005`).
+- Each entry names an existing chapter. A repeated entry in one part is `EM002`.
+- A chapter belongs to at most one part (`EM019`). A chapter may belong to no part, and that has no diagnostic.
+- Parts do not nest, and they may live in any file of a folder model.
+
+Parts never change the board or the chapters. A view that shows parts in story order takes that order from the board. Do not add parts to a small model: use them when one list of chapters is too long to read.
 
 ---
 
@@ -1467,7 +1488,8 @@ The validator rejects problems such as:
 - invalid pattern-specific scenario structure or targets;
 - a missing or repeated `board` block, or a repeated board entry;
 - a field or subfield without `type`;
-- a workflow in more than one chapter.
+- a workflow in more than one chapter;
+- a chapter in more than one part.
 
 Run the default `valid` profile:
 
@@ -2109,7 +2131,7 @@ Answer aloud:
 
 ---
 
-# Part XVI — Current v0.9.0 boundaries
+# Part XVI — Current v0.10.0 boundaries
 
 The current specification explicitly does **not** provide:
 
@@ -2122,7 +2144,7 @@ The current specification explicitly does **not** provide:
 - JSON conversion / round-tripping;
 - inferred causal relationships that were not authored;
 - types or titles inferred from labels;
-- story order from file names, block positions, or chapters.
+- story order from file names, block positions, chapters, or parts.
 - a formula language. A `field_source` states its rule as prose.
 - consistency reports inside `validate`. A tool compares lifecycles or dispatch assertions with the edges outside validation.
 
@@ -2316,7 +2338,7 @@ automation "workflow_id" {
 
 - **Event Modeling Cheat Sheet**, Nebulit / eventmodelers.ai: https://eventmodelers.ai/cheatsheet/
 - **Event Modeling Cheat Sheet PDF** supplied with this guide request.
-- **Event Modeling HCL Specification v0.9.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
+- **Event Modeling HCL Specification v0.10.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
 - **Migrating to v0.2.0** informed the before/after authoring guidance. [Migrating to v0.5.0](migrating-v0.4.md) covers the current breaking change.
 - The supplied `complete.em.hcl` was used as an executable reference for canonical flow and model structure.
 
@@ -2390,7 +2412,7 @@ HCL RULES TO REMEMBER
 - Every field and subfield states its type.
 - A Translation consumes an external Event; it is written as `automation`.
 - Unknowns become hotspots.
-- Exactly one board { workflows = [...] } sets story order. Omitted workflows are off-board. Files and chapters never order the model.
+- Exactly one board { workflows = [...] } sets story order. Omitted workflows are off-board. Files, chapters, and parts never order the model.
 - Format: emhcl fmt -w <model.em.hcl>
 - Validate: emhcl validate [--profile workshop|valid|strict] <model.em.hcl | folder>
 - Migrate a v0.4.0 model: emhcl migrate [-w] <model.em.hcl | folder>

@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+v0.10.0 implements RFC 0010 (Parts). It is additive. Every valid v0.9.0 model
+stays valid, keeps its meaning, and keeps its diagnostic codes and severities.
+No migration is necessary.
+
+### Added
+
+- A `part` block groups chapters ([RFC 0010](rfcs/0010-parts.md)). Its
+  `chapters` list is a set of `chapter.<id>` traversals. A part does not change
+  the board or a chapter. Vincent Vermersch proposed the feature.
+- `EM019`: a chapter is in several parts.
+- The typed IR holds `parts`, in byte order of their IDs.
+- [`examples/parts.em.hcl`](examples/parts.em.hcl): a model with three chapters
+  in two parts.
+
+### Changed
+
+- `EM002` also covers a repeated chapter in one part, and `EM005` also covers a
+  part without a chapter.
+
 ## [v0.9.0] - 2026-12-23
 
 v0.9.0 implements RFC 0011 (Error Kinds). It is additive. Every valid v0.8.1

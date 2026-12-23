@@ -1,4 +1,4 @@
-# Event Modeling HCL Specification v0.9.0
+# Event Modeling HCL Specification v0.10.0
 
 ## Status and Scope
 
@@ -53,6 +53,11 @@ v0.9.0 is additive (RFC 0011, Error Kinds). An error step can state an
 `error_kind`, a stable name for the refusal, next to the reason that a person
 reads. Every valid v0.8.1 model remains valid and keeps its meaning.
 
+v0.10.0 is additive (RFC 0010, Parts). It adds a `part` block that groups
+chapters. A part is a membership set, as a chapter is. It changes no story
+order and no chapter. Every valid v0.9.0 model remains valid and keeps its
+meaning.
+
 ```text
 emhcl validate [--profile workshop|valid|strict] [--format text|json] <model.em.hcl | folder>
 emhcl fmt [-w | --check] <model.em.hcl | folder>
@@ -65,7 +70,7 @@ emhcl migrate [-w] <model.em.hcl | folder>
 - Each concern has one explicit control. No control supplies a default for
   another concern.
 - The `board` block is the only source of story order. Top-level block
-  position, file names, and chapters never order the model. Scenario steps,
+  position, file names, chapters, and parts never order the model. Scenario steps,
   field declarations, and explicit reference lists keep their source order.
 - Bounded contexts own events, aggregates, and field types. A context alone
   states whether its contracts come from outside the modeled system.
@@ -84,7 +89,7 @@ The grammar uses EBNF in the style of ISO/IEC 14977. `{ x }` is zero or more
 document        = { catalog | story | workshop_item | stream_item | workflow }
 catalog         = bounded_context | actor | team | system
 story           = board
-workshop_item   = chapter | hotspot | evidence_source | evidence | decision
+workshop_item   = chapter | part | hotspot | evidence_source | evidence | decision
 stream_item     = lifecycle
 workflow        = state_change | state_view | automation
 board           = 'board' '{' 'workflows' '=' '[' [ workflow_ref { ',' workflow_ref } ] ']' '}'
@@ -155,7 +160,7 @@ board {
 Each entry names an existing workflow. A repeated entry is error `EM016`. The
 list may omit workflows, and it may be empty. The list is the complete story
 sequence for diagrams and other story output; no fallback uses file names,
-block positions, chapter lists, or IDs.
+block positions, chapter lists, part lists, or IDs.
 
 A workflow that the list omits is off-board. It is part of the model and passes
 every rule. The typed IR lists it in an off-board set in byte order of workflow
@@ -164,7 +169,7 @@ workflows separately but must not insert them into the story sequence. Adding a
 workflow therefore needs no board edit.
 
 A board edit changes only the story sequence. It does not change edges,
-scenarios, chapter membership, titles, or files. The loader never repairs the
+scenarios, chapter membership, part membership, titles, or files. The loader never repairs the
 list.
 
 ## References and Identity
@@ -182,7 +187,7 @@ Document-wide catalog references include `bounded_context.<id>`, `actor.<id>`,
 types are qualified as `<kind>.<context>.<id>` outside their owning context.
 The workflow-qualified form is used by the `on` attribute of a record
 (`hotspot`, `evidence`, and `decision`). The board and chapters use
-`workflow.<id>`.
+`workflow.<id>`. Only the `chapters` list of a part uses `chapter.<id>`.
 
 Reference lists are native HCL lists:
 
@@ -194,7 +199,7 @@ Interpolation, functions, variables, dynamic indexes, and computed references
 are invalid. Resolution is an exact lookup: a reference never searches for a
 name, and adding an unreferenced declaration never changes an existing
 resolution. Renaming an identity requires updating every reference to it,
-including board and chapter entries.
+including board, chapter, and part entries.
 
 ### Lifecycle References
 
@@ -262,15 +267,15 @@ workflow-qualified element, and the forms in this table.
 | `hotspot.<id>` | `evidence` |
 
 Each `on` names one attach target. If the root kind of an `on` is not an attach
-target of that record, the reference is `EM101`. For example, `chapter.x` on
-any record, `hotspot.x` on a hotspot or a decision, and `evidence.x` on
+target of that record, the reference is `EM101`. For example, `chapter.x` or
+`part.x` on any record, `hotspot.x` on a hotspot or a decision, and `evidence.x` on
 evidence are `EM101`. If the kind is accepted but the target is not declared,
 the reference is `EM102`.
 
 ## Titles
 
 `title` is optional for bounded contexts, aggregates, events, workflows,
-workflow elements, tables, scenarios, actors, owners, chapters, screen images,
+workflow elements, tables, scenarios, actors, owners, chapters, parts, screen images,
 lifecycles, states, transitions, invalid transitions, evidence sources,
 evidence, and decisions. A title is a literal string. When omitted, the title
 is absent: the typed model never derives one from the label, and the formatter
@@ -281,7 +286,7 @@ The literal empty string is a present title, not an omitted title. The IR must
 preserve that distinction.
 
 `readmodel.question`, `actor.auth_required`, hotspot `question`, board and
-chapter `workflows`, and the `type` of every `field_type`, `field`, and
+chapter `workflows`, part `chapters`, and the `type` of every `field_type`, `field`, and
 `subfield` are required.
 
 ## Domain Catalog and Fields
@@ -846,6 +851,27 @@ contain off-board workflows. Chapters never change the board, and the board
 never changes chapters. A grouped view may filter the board sequence by chapter
 membership; it cannot replace the board sequence.
 
+`part` names a group of chapters, so that a reader can follow a model with many
+chapters. Its required `chapters` list is non-empty (`EM005`), and each entry is
+a `chapter.<id>` traversal that names an existing chapter. The list is a set:
+its order has no meaning, and a repeated entry is error `EM002`. A chapter
+belongs to at most one part (`EM019`) and may belong to none without a
+diagnostic. Parts do not nest. Parts may live in any member file. Parts never
+change the board or a chapter, and neither of them changes a part.
+
+```hcl
+part "care" {
+  title    = "Care"
+  chapters = [chapter.booking, chapter.treatment]
+}
+```
+
+A grouped view may show the chapters under their parts. If it puts parts or
+chapters in story order, it takes the order from the board. A chapter comes at
+the position of its first board workflow, and a part comes at the position of
+its first chapter. A view must not take an order from a `chapters` list or from
+the position of a block.
+
 `hotspot` records an open or resolved question. Its `on` names one attach
 target (see [Attach Targets](#attach-targets)).
 
@@ -859,7 +885,7 @@ Keep resolved hotspots when they preserve useful workshop information.
 
 RFC 0003 proposes a `resolution` reference to a decision that owns the answer.
 It depends on the decision records that v0.8.0 defines. `resolution` is not
-part of v0.9.0.
+part of v0.10.0.
 See [Hotspot Resolution](rfcs/0003-hotspot-resolution.md) for the proposal.
 
 ### Kinds of Hotspots
@@ -1017,10 +1043,10 @@ profile assigns one.
 | --- | --- | --- |
 | `EM000` | core | HCL syntax or schema error before Event Modeling validation, including an unsupported block such as `translation`, an unsupported attribute, or a missing required attribute. |
 | `EM001` | core | A model file cannot be read, or a folder has no member file. |
-| `EM002` | core | A duplicate identity, a repeated field name, or a repeated entry in one chapter. |
+| `EM002` | core | A duplicate identity, a repeated field name, or a repeated entry in one chapter or in one part. |
 | `EM003` | core | A label or an `error_kind` value is not lower snake case. |
 | `EM004` | core | A block is not allowed in its workflow kind. |
-| `EM005` | core | A chapter lists no workflow. |
+| `EM005` | core | A chapter lists no workflow, or a part lists no chapter. |
 | `EM007` | core | An attribute value has the wrong kind, or a text value that the language requires to be non-empty is empty or holds only whitespace. |
 | `EM008` | core | An enum attribute has an unknown value. |
 | `EM009` | core | A field or subfield has no type or an invalid type, or a `field_type` has no built-in type. |
@@ -1030,6 +1056,7 @@ profile assigns one.
 | `EM016` | core | The board lists a workflow more than once. |
 | `EM017` | core | A lifecycle is not valid: a second lifecycle for one aggregate, no state, an empty required list, one state and command pair that is both valid and invalid, or a transition event of another aggregate. |
 | `EM018` | core | An event of an aggregate with an `identity` has no field of the identity type. |
+| `EM019` | core | A chapter is in several parts. |
 | `EM101` | core | A reference has the wrong form or targets the wrong kind. This includes `state.<id>` outside a lifecycle, a `then` command of another workflow, an `identity` that is not a `field_type` traversal, an index or a splat step in a field reference, and a record `on` that names a target kind that the record does not accept. |
 | `EM102` | core | A reference names no declared element. |
 | `EM201` | core | A flow edge uses a non-canonical spelling or a target kind the pattern does not allow. |
@@ -1077,9 +1104,9 @@ The IR `Workflows` list holds the board sequence followed by the off-board
 workflows in byte order of their IDs; the board and off-board sets are also
 available as ID lists. Downstream story output follows the board sequence.
 Actors, owners, contexts and their aggregates, field types, and events,
-chapters, hotspots, workflow elements, tables, screen images, and scenarios
-are in byte order of their qualified IDs. Chapter membership is in workflow ID
-order. Fields, scenario steps, and explicit reference lists keep source order.
+chapters, parts, hotspots, workflow elements, tables, screen images, and
+scenarios are in byte order of their qualified IDs. Chapter membership is in
+workflow ID order, and part membership is in chapter ID order. Fields, scenario steps, and explicit reference lists keep source order.
 The IR therefore does not depend on file names or block placement. The IR has
 no field for the scenario form. A consumer derives it: an `automation` scenario
 without a `when` step is a view form scenario.
@@ -1120,6 +1147,9 @@ source omits it. The formatter never adds it to the source.
 
 v0.9.0 adds the field `error_kind` to a scenario step. It holds the value as
 written, and it is omitted when the source omits it. It has no effective value.
+
+v0.10.0 adds one IR field: the model holds `parts`. Each part has `id`, `title`,
+`title_present`, `description`, and `chapters`.
 
 A field reference in the IR is an object:
 
@@ -1173,6 +1203,9 @@ same output.
 
 In a scenario step, `error_kind` comes directly after `error`. The formatter
 never adds, removes, or rewrites it.
+
+The attribute order of a `part` is metadata (`title`, `description`), then
+`chapters`.
 
 ## Compatibility
 
@@ -1262,6 +1295,14 @@ same text. No migration is necessary, and `migrate` does not change. Do not
 write `error_kind` until the implementation supports v0.9.0. Authors can move a
 name from a prefix in the `error` text into `error_kind`. A tool must not do
 this automatically, because a colon in a sentence does not prove a prefix.
+
+v0.10.0 is additive. Every valid v0.9.0 model stays valid, keeps its meaning, and
+keeps its set of diagnostic codes and severities. A `part` block is `EM000` in
+v0.9.0, so no valid v0.9.0 model contains one. `EM019` and the new conditions
+of `EM002` and `EM005` apply only to parts. The profile table does not change.
+`fmt` gives the same text for every v0.9.0 file. No migration is necessary, and
+`migrate` does not change. A v0.9.0 implementation rejects `part`. Do not write
+it until the implementation supports v0.10.0.
 
 This language does not define cross-folder references, modules, JSON
 conversion, context maps, or inferred causality.
