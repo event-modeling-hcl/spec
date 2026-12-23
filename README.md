@@ -25,7 +25,11 @@ and consume it.
   model, and a model that uses the method facts of v0.8.0.
 - [Axiomatic Design analysis](axiomatic-design-analysis.md): the v0.4.0
   coupling analysis that motivated RFC 0004.
+- [Axiomatic Design model](design/): the FRs, DPs, influences, and decisions
+  of the current language. Every language change updates this model before
+  the specification.
 - [RFC process](rfcs/README.md): how language changes are proposed and adopted.
+- [Contributing](CONTRIBUTING.md): the design-first order and `make check`.
 - [Changelog](CHANGELOG.md): language history.
 
 ## Validate an Example
