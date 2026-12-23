@@ -4,12 +4,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- `EM405` (shelf) needs two or more scenarios in the model
+  ([RFC 0009](rfcs/0009-shelf-signal-minimum.md)). A model with exactly one
+  scenario no longer gets this signal. Core validity does not change.
+
 ### Proposals
 
 - [RFC 0003](rfcs/0003-hotspot-resolution.md) now proposes a hotspot
   `resolution` reference to a decision record of v0.8.0, rather than copied
-  answer text. Status stays independent. This is not part of the released
-  language.
+  answer text. Status stays independent. The proposal now states its Axiomatic
+  Design impact. This is not part of the released language.
+- [RFC 0008](rfcs/0008-field-facts-and-step-examples.md) proposes definitions
+  for six attributes that the implementation accepts and the specification does
+  not define: `optional`, `generated`, `pii`, `mapping`, `schema`, and
+  `examples`. This is not part of the released language.
 
 ## [v0.8.0] - 2026-11-06
 
