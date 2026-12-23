@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [v0.9.0] - 2026-12-23
+
+v0.9.0 implements RFC 0011 (Error Kinds). It is additive. Every valid v0.8.1
+model stays valid, keeps its meaning, and keeps its diagnostic codes and
+severities. No migration is necessary.
+
+### Added
+
+- `error_kind`, an optional attribute of a scenario step whose target is
+  `error`: a stable name for the refusal, next to the reason that a person
+  reads ([RFC 0011](rfcs/0011-error-kinds.md)). gklijs proposed it in
+  [issue 1](https://github.com/event-modeling-hcl/spec/issues/1).
+- The typed IR field `error_kind` of a scenario step, and its place in the
+  formatter order, directly after `error`.
+- [`examples/error-kinds.em.hcl`](examples/error-kinds.em.hcl) shows two
+  refusals of one command.
+
+### Changed
+
+- `EM003` also covers an `error_kind` value that is not lower snake case.
+- `EM304` also covers `error_kind` on a step with another legal target.
+
 ## [v0.8.1] - 2026-12-23
 
 v0.8.1 is a patch release. It changes one judgment signal and one typed IR

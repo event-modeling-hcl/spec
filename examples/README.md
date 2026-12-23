@@ -1,6 +1,6 @@
 # Examples
 
-Each `.em.hcl` file directly in `examples/` is a complete v0.8.1 model that
+Each `.em.hcl` file directly in `examples/` is a complete v0.9.0 model that
 validates independently. Each folder is one complete model that validates as a
 whole. Read the smallest pattern examples first, then use the
 appointment/weather model to see patterns composed in one domain.
@@ -16,6 +16,7 @@ appointment/weather model to see patterns composed in one domain.
 | `appointment-weather.em.hcl` | Combined | Appointment scheduling, calendar views, weather automation, and external translation. |
 | `appointment-weather-split/` | Folder model | The combined example split into one folder: catalog, board and chapters, and one file per workflow. File names have no meaning; the `board` sets the story order. |
 | `method-facts.em.hcl` | Combined | The method facts of v0.8.0: scenario cases, an empty-history view scenario, dispatch and no-dispatch assertions, aggregate identity, a lifecycle, field sources, key flags, evidence, a decision, and hotspot kinds. It needs an implementation of v0.8.0. |
+| `error-kinds.em.hcl` | State Change | Two refusals of one command. Each error step has a reason for people and an `error_kind` for software. It needs an implementation of v0.9.0. |
 
 Format and validate any example with:
 

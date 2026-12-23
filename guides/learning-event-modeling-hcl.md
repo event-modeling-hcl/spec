@@ -3,7 +3,7 @@
 
 > **Target:** after working through this guide, you should be able to run an Event Modeling conversation, identify the four slice patterns, encode the result as a valid `.em.hcl` document, and turn each important slice into precise pattern-specific scenarios (Given/When/Then for State Change; Given/Then for State View).
 >
-> **Normative language version:** Event Modeling HCL Specification **v0.8.1**.
+> **Normative language version:** Event Modeling HCL Specification **v0.9.0**.
 
 ---
 
@@ -56,6 +56,7 @@ If you learned an earlier draft, retrieve these differences before continuing:
 7. **Every field states its type.** Each `field` and `subfield` needs `type`. Nothing is inferred from the name.
 8. **There is no `translation` keyword.** A Translation is an `automation` that consumes an Event from an external bounded context.
 9. **v0.8.0 adds method facts.** All are optional: scenario `case`, `empty_history`, dispatch assertions, aggregate `identity`, `lifecycle`, `evidence_source`, `evidence`, `decision`, hotspot kinds, `field_source`, and two key flags on fields. None of them adds a flow edge or a board position.
+10. **An error step can name its refusal.** `error` is the reason for people. The optional `error_kind` is a stable name for software.
 
 ---
 
@@ -202,7 +203,7 @@ automation "add_weather_forecast" {
 }
 ```
 
-This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.8.1. It is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
+This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.9.0. It is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
 
 ---
 
@@ -560,7 +561,7 @@ Inside a bounded context:
 
 Translation is not a separate keyword. It is an `automation` that consumes an external Event.
 
-A current v0.8.1 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
+A current v0.9.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
 
 ### Source syntax vs typed model
 
@@ -737,7 +738,7 @@ aggregate "pet" {
 }
 ```
 
-`title` and `description` are optional for aggregates in v0.8.1.
+`title` and `description` are optional for aggregates in v0.9.0.
 
 Commands and Events may reference aggregates, and they may declare aggregate dependencies when behavior spans another consistency boundary:
 
@@ -853,7 +854,7 @@ field "request_id" {
 
 A `field_type` declaration always states an explicit built-in type.
 
-Supported built-in types in v0.8.1:
+Supported built-in types in v0.9.0:
 
 `String`, `Boolean`, `Double`, `Decimal`, `Long`, `Custom`, `Date`, `DateTime`, `UUID`, `Int`.
 
@@ -1080,6 +1081,21 @@ scenario "add_pet_validation_error" {
 
 A semantic scenario note belongs in a `comment` block. Normal HCL comments are not semantic model content.
 
+### Error kinds
+
+`error` is text for a person, and its wording can change. If software reacts to the refusal, add an `error_kind`. API clients, tests, and generated code can use this name:
+
+```hcl
+then {
+  error      = "The withdrawal exceeds the balance."
+  error_kind = "insufficient_funds"
+}
+```
+
+You select the names. Write them in lower snake case (`EM003`). Use the same name in each scenario of the workflow that shows the same refusal. The validator does not compare the names, so check the spelling. `error_kind` on a step that targets something else is `EM304`.
+
+Do not confuse it with `case`. `case` states which kind of rule the scenario covers, from a closed list. `error_kind` states which refusal occurs.
+
 ## 20. State View scenario
 
 Mental shape:
@@ -1303,7 +1319,7 @@ decision "one_open_bookings_list" {
 
 [RFC 0003](../rfcs/0003-hotspot-resolution.md) proposes an optional `resolution`
 reference from a hotspot to a decision that owns the answer.
-It is a proposal, not v0.8.1 syntax. The current CLI does not accept it.
+It is a proposal, not v0.9.0 syntax. The current CLI does not accept it.
 
 ---
 
@@ -2093,7 +2109,7 @@ Answer aloud:
 
 ---
 
-# Part XVI — Current v0.8.1 boundaries
+# Part XVI — Current v0.9.0 boundaries
 
 The current specification explicitly does **not** provide:
 
@@ -2300,7 +2316,7 @@ automation "workflow_id" {
 
 - **Event Modeling Cheat Sheet**, Nebulit / eventmodelers.ai: https://eventmodelers.ai/cheatsheet/
 - **Event Modeling Cheat Sheet PDF** supplied with this guide request.
-- **Event Modeling HCL Specification v0.8.1** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
+- **Event Modeling HCL Specification v0.9.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
 - **Migrating to v0.2.0** informed the before/after authoring guidance. [Migrating to v0.5.0](migrating-v0.4.md) covers the current breaking change.
 - The supplied `complete.em.hcl` was used as an executable reference for canonical flow and model structure.
 

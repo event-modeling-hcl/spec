@@ -1,4 +1,4 @@
-# Event Modeling HCL Specification v0.8.1
+# Event Modeling HCL Specification v0.9.0
 
 ## Status and Scope
 
@@ -48,6 +48,10 @@ v0.8.1 is a patch revision. `EM405` needs two or more scenarios in the model
 (RFC 0009), and the typed IR holds the effective `status` of each hotspot. It
 also states rules that already applied. Every valid v0.8.0 model remains valid
 (see Compatibility).
+
+v0.9.0 is additive (RFC 0011, Error Kinds). An error step can state an
+`error_kind`, a stable name for the refusal, next to the reason that a person
+reads. Every valid v0.8.1 model remains valid and keeps its meaning.
 
 ```text
 emhcl validate [--profile workshop|valid|strict] [--format text|json] <model.em.hcl | folder>
@@ -672,8 +676,8 @@ scenario "confirmed_order_leaves_the_list" {
 ### Scenario Attributes
 
 The scenario attributes are `title`, `description`, `case`, and
-`empty_history`. The step attributes add `expect_no_dispatch` to the existing
-step attributes.
+`empty_history`. The step attributes add `expect_no_dispatch` and `error_kind`
+to the existing step attributes.
 
 `case` is an optional attribute of `scenario`. It states the kind of business
 rule that the scenario states. Its value is one string from a closed list. The
@@ -775,6 +779,41 @@ Rules:
    can name a command with no edge from the processor. A tool must not infer a
    possible dispatch path from that assertion.
 
+### Error Kinds
+
+An error step is a step whose target is `error`. It states a refusal: the
+system does not do what the scenario asked. `error` is the reason that a person
+reads. `error_kind` is an optional attribute of the same step. It is a stable
+name for the refusal, for software such as an API client, a test, or generated
+code.
+
+```hcl
+then {
+  error      = "The withdrawal exceeds the balance."
+  error_kind = "insufficient_funds"
+}
+```
+
+Rules:
+
+1. The value is a string with the spelling of a label: lower snake case.
+   Another string is `EM003`, also the empty string. A value that is not a
+   string is `EM007`.
+2. The list of values is open: each model selects its own names. When
+   `error_kind` is omitted, the kind is absent. The language never infers it
+   from the text, from the scenario ID, or from `case`.
+3. `error_kind` is allowed in each scenario form that allows the target
+   `error`. On a step with another legal target, it is `EM304`. It adds no
+   `EM304` to a step that has `EM302` or `EM303`.
+4. Equal values in the scenarios of one workflow name the same refusal, also
+   when the texts differ. The language gives no meaning to equal values in
+   different workflows.
+5. The validator does not compare the value with the text, with `case`, with
+   another step, or with a lifecycle. The attribute changes no step rule.
+
+An `invalid_transition` has no `error_kind`. Its stable name is its ID. The
+language states no link between an invalid transition and an error step.
+
 ## Semantic and Presentation Attributes
 
 The source syntax is unchanged, but the typed IR separates meaning from
@@ -782,8 +821,8 @@ presentation. The semantic attributes of catalog and workflow elements are
 `description`, `aggregate`, `aggregate_dependencies`, `api_endpoint`, `service`,
 `creates_aggregate`, `external_trigger`, `triggers`, `question`, `actor`, and
 `kind`, with `id_attribute` and `technical_attribute` on a field. This list is
-closed. The attributes that v0.8.0 adds have their own sections. No rule changes
-a stated value. An omitted optional attribute of the list has no inferred value;
+closed. The attributes that v0.8.0 and v0.9.0 add have their own sections. No
+rule changes a stated value. An omitted optional attribute of the list has no inferred value;
 only an omitted screen `kind` has an effective value, `"ui"`.
 
 Presentation attributes are `group_id`, `tags`, `sketched`, `prototype`,
@@ -820,7 +859,7 @@ Keep resolved hotspots when they preserve useful workshop information.
 
 RFC 0003 proposes a `resolution` reference to a decision that owns the answer.
 It depends on the decision records that v0.8.0 defines. `resolution` is not
-part of v0.8.1.
+part of v0.9.0.
 See [Hotspot Resolution](rfcs/0003-hotspot-resolution.md) for the proposal.
 
 ### Kinds of Hotspots
@@ -979,7 +1018,7 @@ profile assigns one.
 | `EM000` | core | HCL syntax or schema error before Event Modeling validation, including an unsupported block such as `translation`, an unsupported attribute, or a missing required attribute. |
 | `EM001` | core | A model file cannot be read, or a folder has no member file. |
 | `EM002` | core | A duplicate identity, a repeated field name, or a repeated entry in one chapter. |
-| `EM003` | core | A label is not lower snake case. |
+| `EM003` | core | A label or an `error_kind` value is not lower snake case. |
 | `EM004` | core | A block is not allowed in its workflow kind. |
 | `EM005` | core | A chapter lists no workflow. |
 | `EM007` | core | An attribute value has the wrong kind, or a text value that the language requires to be non-empty is empty or holds only whitespace. |
@@ -998,7 +1037,7 @@ profile assigns one.
 | `EM301` | core | A scenario has the wrong number of `given`, `when`, or `then` steps for its pattern or, in an `automation`, for its form. This includes a view scenario with `empty_history = true` and a `given` step. |
 | `EM302` | core | A scenario step does not set exactly one target. |
 | `EM303` | core | A scenario step target kind is not allowed for its pattern, form, and step. A `then` command is allowed only in an `automation` action form scenario whose `when` step targets a processor. |
-| `EM304` | core | A scenario attribute or a step attribute does not fit the pattern or the form of its scenario: `case`, `empty_history`, or `expect_no_dispatch`. |
+| `EM304` | core | A scenario attribute or a step attribute does not fit the pattern or the form of its scenario, or the target of its step: `case`, `empty_history`, `expect_no_dispatch`, or `error_kind`. |
 | `EM305` | core | A scenario states that the processor issues a command and also that it does not issue it. |
 | `EM401` | judgment | Bed: a screen of either kind connects to two or more commands. |
 | `EM402` | judgment | Left chair: a command emits two or more events. |
@@ -1079,6 +1118,9 @@ not `kind`, because the IR already uses `kind` for the block kind.
 The `status` of a hotspot in the IR is its effective status: `"open"` when the
 source omits it. The formatter never adds it to the source.
 
+v0.9.0 adds the field `error_kind` to a scenario step. It holds the value as
+written, and it is omitted when the source omits it. It has no effective value.
+
 A field reference in the IR is an object:
 
 ```json
@@ -1128,6 +1170,9 @@ The formatter places the attributes of v0.8.0 as follows:
 The formatter never adds or removes one of these attributes, never writes an
 effective value, and keeps the order of every list. A v0.7.0 file keeps the
 same output.
+
+In a scenario step, `error_kind` comes directly after `error`. The formatter
+never adds, removes, or rewrites it.
 
 ## Compatibility
 
@@ -1208,6 +1253,15 @@ gives the same text for every v0.8.0 file. Two results change:
 2. The IR `status` of a hotspot that omits it is `"open"`. The v0.8.0 text did
    not state a value. A tool that reads an absent `status` as open gives the
    same result.
+
+v0.9.0 adds only the optional step attribute `error_kind` (RFC 0011). In v0.8.1
+it is an unsupported attribute (`EM000`), so no valid v0.8.1 model contains it.
+Every valid v0.8.1 model stays valid, keeps its meaning, and keeps its set of
+diagnostic codes and severities. Its IR does not change, and `fmt` gives the
+same text. No migration is necessary, and `migrate` does not change. Do not
+write `error_kind` until the implementation supports v0.9.0. Authors can move a
+name from a prefix in the `error` text into `error_kind`. A tool must not do
+this automatically, because a colon in a sentence does not prove a prefix.
 
 This language does not define cross-folder references, modules, JSON
 conversion, context maps, or inferred causality.

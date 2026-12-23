@@ -1,6 +1,6 @@
 # Event Modeling HCL Specification
 
-The authoritative specification for Event Modeling HCL v0.8.1, a native HCL
+The authoritative specification for Event Modeling HCL v0.9.0, a native HCL
 language for expressing Event Modeling workflows as validated source files.
 
 This repository defines the language. The [Go implementation](https://github.com/event-modeling-hcl/eventmodeling-hcl)
@@ -19,11 +19,13 @@ and consume it.
   validity; a command whose only reason is `api_endpoint` needs an API screen
   to clear `EM404` (see the specification's Compatibility section). v0.8.0 is
   additive, so a v0.7.0 model needs no migration. v0.8.1 is a patch, so a
-  v0.8.0 model needs no migration.
+  v0.8.0 model needs no migration. v0.9.0 is additive, so a v0.8.1 model needs
+  no migration.
 - [Decision records](adrs/README.md): historical language-design decisions.
 - [Examples](examples/README.md): complete, independently valid models for the
   three workflow patterns, a translation, a combined appointment/weather
-  model, and a model that uses the method facts of v0.8.0.
+  model, a model that uses the method facts of v0.8.0, and a model with the
+  error kinds of v0.9.0.
 - [Axiomatic Design analysis](axiomatic-design-analysis.md): the v0.4.0
   coupling analysis that motivated RFC 0004.
 - [Axiomatic Design model](design/): the FRs, DPs, influences, and decisions
