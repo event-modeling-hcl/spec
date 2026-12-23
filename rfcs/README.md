@@ -13,13 +13,18 @@ Create `rfcs/NNNN-short-title.md` with these sections:
 4. Validation, formatter, and typed-IR impact.
 5. Examples and acceptance tests.
 6. Alternatives and unresolved questions.
+7. Axiomatic Design impact: the FRs, DPs, influence cells, and decisions in
+   `design/` that the change adds, changes, or removes.
 
 ## Lifecycle
 
-RFCs begin as proposed. Once accepted, their normative content is merged into
+RFCs begin as proposed. Once accepted, the change goes into the Axiomatic
+Design model in `design/` first. Then its normative content is merged into
 `eventmodeling.hclspec.md`, the changelog is updated, and the implementation
 repository receives matching validator, formatter, IR, example, and test
-changes. Rejected and superseded RFCs remain in the repository as history.
+changes. `make check` rejects a specification change that comes before its
+design change (see [CONTRIBUTING.md](../CONTRIBUTING.md)). Rejected and
+superseded RFCs remain in the repository as history.
 
 The specification repository is the language authority. An implementation must
 not introduce undocumented language behavior.
@@ -29,6 +34,10 @@ not introduce undocumented language behavior.
 - [RFC 0003: Hotspot Resolution](0003-hotspot-resolution.md): proposed optional
   link to the decision that owns an answer, independent of open/resolved status.
   It depends on the decision records of v0.8.0 (RFC 0007, Part C).
+- [RFC 0008: Field Facts and Step Examples](0008-field-facts-and-step-examples.md):
+  proposed definitions for six attributes that the implementation accepts:
+  `optional`, `generated`, `pii`, `mapping`, and `schema` on fields, and
+  `examples` on scenario steps.
 
 ## Accepted
 
@@ -46,3 +55,5 @@ not introduce undocumented language behavior.
   v0.8.0, all four parts: scenario cases, empty-history view scenarios,
   dispatch assertions, aggregate identity and lifecycles, evidence and decision
   records, hotspot kinds, field sources, and key flags on fields.
+- [RFC 0009: Shelf Signal Minimum](0009-shelf-signal-minimum.md): accepted, with
+  an open release version: `EM405` needs two or more scenarios in the model.

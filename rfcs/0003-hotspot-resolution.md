@@ -2,8 +2,9 @@
 
 ## Status
 
-Proposed. Not part of Specification v0.7.0. This revision depends on the
-`decision` record in Part C of [RFC 0007](0007-method-facts.md).
+Proposed. Not part of Specification v0.8.0. This revision depends on the
+`decision` record in Part C of [RFC 0007](0007-method-facts.md), which v0.8.0
+defines.
 The current implementation accepts hotspot `status`, but does not accept
 `resolution`.
 
@@ -55,11 +56,12 @@ Consumers must not infer status from the presence, absence, or text of a decisio
 
 ## 3. Compatibility and Migration
 
-This is an additive proposal. Every v0.7.0 model remains valid and keeps its
+This is an additive proposal. Every v0.8.0 model remains valid and keeps its
 meaning, including a resolved hotspot without an answer.
 Existing models need no migration.
 
-An older implementation rejects `resolution` and `decision` as unknown syntax.
+A v0.8.0 implementation rejects `resolution` as unknown syntax. An older
+implementation also rejects `decision`.
 Authors need an implementation of the future revision before using them.
 This RFC assigns no release version and changes no current language rule.
 
@@ -267,3 +269,42 @@ Include a shared decision and a renamed decision to assess the reference risks.
 
 The proposal adds no status values, mandatory answer, automatic closure, or
 business-model updates. Acceptance and a release version remain language-governance decisions.
+
+## 7. Axiomatic Design Impact
+
+The model in [`design/`](../design/) already holds this proposal as an
+alternative that is not selected. The numbers FR0 to FR2 and DP0 to DP2 are the
+numbers of section 6.
+
+| Section 6 | Fact in `design/` | State |
+| --- | --- | --- |
+| FR0, DP0 | `fr.decision_records`, `dp.decision_record` | Selected in v0.8.0 |
+| FR1, DP1 | The criterion `status_controls_signal` of `fr.open_record_kinds`, and the hotspot status in `dp.workshop_record_blocks` | Selected in v0.8.0 |
+| FR2, DP2 | `fr.answer_link`, `dp.resolution_reference`, under the control `dp.hotspot_answer_link` | Proposed |
+| Alternatives | The candidate `rfc_0003` of `decision.open_record_form` | Not selected |
+
+The proposal changes no requirement that v0.8.0 selects. Its material cells
+outside the diagonal are:
+
+| Requirement | Control | Reason |
+| --- | --- | --- |
+| `fr.answer_link` | `dp.decision_record` | A rename or a removal of a decision breaks its links. |
+| `fr.determinism` | `dp.hotspot_answer_link` | `resolution` needs a place in the formatter order. |
+| `fr.tool_model` | `dp.hotspot_answer_link` | The IR of a hotspot gets the field `resolution`. The model does not state this cell yet. |
+| `fr.problem_reports` | `dp.hotspot_answer_link` | The closed schema needs an entry for `resolution`. The model does not state this cell yet. |
+
+If this RFC is accepted, do these steps in `design/` before the specification
+changes:
+
+1. Select the candidate `rfc_0003` in `decision.open_record_form`. Set
+   `dp.hotspot_answer_link` and `dp.resolution_reference` to `selected`, and
+   `dp.hotspot_attributes` to `superseded`.
+2. Add a child requirement and a control for the v0.8.0 hotspot attributes
+   under `dp.hotspot_answer_link`. This control then has children, and only a
+   leaf control can own the state `hotspot_kinds`.
+3. State the 16 cells of `dp.hotspot_answer_link` at level 1 that the model
+   does not hold. The cells of `dp.hotspot_attributes` are the starting point.
+4. Assign the new leaf controls to `module.workshop_records`, and translate the
+   acceptance rows for RFC 0003 in RFC 0007 section 5.2 into scenarios.
+5. Add a source for the new specification version, and change the title of
+   `source.rfc_0003`.

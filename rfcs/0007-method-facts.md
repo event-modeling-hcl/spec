@@ -4,7 +4,10 @@
 
 Accepted in v0.8.0 (2026-11-06), all four parts, A to D. The specification
 `eventmodeling.hclspec.md` holds the normative text. "Current" in this RFC
-means v0.7.0. The rest of this RFC is the record of the proposal.
+means v0.7.0. The rest of this RFC is the record of the proposal. A note of
+2026-12-10 in section 6.5 corrects the placement of DPA2 and DPA3 in the
+design analysis, and a note of 2026-12-22 limits the class of the whole
+mapping. The notes change no language rule.
 
 The RFC has four parts, A to D. Section 6.5 gives the order in which the parts
 depend on each other. A v0.7.0 implementation rejects every new construct in
@@ -1500,6 +1503,27 @@ The whole mapping is lower triangular in this order:
 The mapping is decoupled. It has no coupled block and no `?` cell in the stated
 range. A change to an earlier DP can force a change to a later DP. A change to
 a later DP does not change an earlier FR.
+
+Note (2026-12-10). The order above lists DPA2 and DPA3 as siblings of DP7.
+In that placement, the cells of section 6.4 form a cycle: FR7 has `X` under
+DPA2 and DPA3, and FRA2 and FRA3 have `X` under DP7. The mapping is then
+coupled. The "parent and child link" of section 6.4 needs another placement.
+FRA2 and FRA3 are children of the scenario table of RFC 0004 (DP7.3), next to
+the scenario productions. In that sibling set, DPA2 owns the count of `given`
+steps of a view scenario, and DPA3 owns the `then` command target. The
+productions own the other targets and counts. DPA3 comes after the action
+form, because a dispatch assertion needs an action form scenario whose `when`
+step targets a processor. With this placement, the sibling set of the scenario
+table is decoupled. The note changes no language rule. The design model in
+`design/` uses this placement.
+
+Note (2026-12-22). The statement above that the whole mapping has no `?` cell
+covers the cells of sections 6.3 and 6.4 only. It does not cover the cells
+between the v0.7.0 DPs and the v0.7.0 FRs. RFC 0004 gives no complete matrix
+for them. The design model in `design/` states them, most of them as
+inferences, and with them the level 1 mapping is decoupled. The cells between
+the leaves of different branches have no complete statement, so the class of
+the whole mapping stays unresolved. The note changes no language rule.
 
 ```mermaid
 flowchart LR
