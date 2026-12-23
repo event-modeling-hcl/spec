@@ -55,12 +55,13 @@ dp "diagnostic_registry" {
 }
 
 fr "tool_model" {
-  alias     = "Analysis v0.4.0 FR7.2"
-  parent    = dp.explicit_controls
-  need      = need.stable_model_for_tools
-  statement = "A tool reads the whole model from one normalized shape and does not read raw text."
-  origin    = "source"
-  cites     = [source.analysis_v040, source.spec]
+  alias      = "Analysis v0.4.0 FR7.2"
+  parent     = dp.explicit_controls
+  need       = need.stable_model_for_tools
+  statement  = "A tool reads the whole model from one normalized shape and does not read raw text."
+  bounded_by = [constraint.v081_core_validity]
+  origin     = "source"
+  cites      = [source.analysis_v040, source.spec]
 
   criterion "one_normalized_shape" {
     statement = "The IR holds each accepted fact of the source. One edge list runs every edge from its source to its target. An omitted title is absent. A stated default has its effective value, and the JSON keys match the specification."

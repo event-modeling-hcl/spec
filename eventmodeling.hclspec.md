@@ -1,4 +1,4 @@
-# Event Modeling HCL Specification v0.8.0
+# Event Modeling HCL Specification v0.8.1
 
 ## Status and Scope
 
@@ -43,6 +43,11 @@ evidence and decision records, kinds of hotspots, field sources, and key flags
 on fields. No new fact adds a flow edge, a board position, a chapter
 membership, or a judgment signal. Every valid v0.7.0 model remains valid and
 keeps its meaning.
+
+v0.8.1 is a patch revision. `EM405` needs two or more scenarios in the model
+(RFC 0009), and the typed IR holds the effective `status` of each hotspot. It
+also states rules that already applied. Every valid v0.8.0 model remains valid
+(see Compatibility).
 
 ```text
 emhcl validate [--profile workshop|valid|strict] [--format text|json] <model.em.hcl | folder>
@@ -815,7 +820,7 @@ Keep resolved hotspots when they preserve useful workshop information.
 
 RFC 0003 proposes a `resolution` reference to a decision that owns the answer.
 It depends on the decision records that v0.8.0 defines. `resolution` is not
-part of v0.8.0.
+part of v0.8.1.
 See [Hotspot Resolution](rfcs/0003-hotspot-resolution.md) for the proposal.
 
 ### Kinds of Hotspots
@@ -1195,14 +1200,14 @@ implementation supports v0.8.0. Authors can move facts from `description`, a
 scenario `comment`, or files next to the model into the new blocks. A tool must
 not do this automatically, because prose does not separate facts reliably.
 
-One rule changed after v0.8.0, and its release version is open (RFC 0009).
-`EM405` now needs two or more scenarios in the model. A v0.8.0 model with
-exactly one scenario can lose that signal. Core validity does not change, and
-no migration is necessary.
+v0.8.1 changes no core validity, adds no syntax, and needs no migration. `fmt`
+gives the same text for every v0.8.0 file. Two results change:
 
-One IR value changed after v0.8.0. The `status` of a hotspot that omits it is
-now `"open"`, where the v0.8.0 text did not state a value. A tool that reads an
-absent `status` as open gives the same result.
+1. `EM405` needs two or more scenarios in the model (RFC 0009). A v0.8.0 model
+   with exactly one scenario can lose that signal.
+2. The IR `status` of a hotspot that omits it is `"open"`. The v0.8.0 text did
+   not state a value. A tool that reads an absent `status` as open gives the
+   same result.
 
 This language does not define cross-folder references, modules, JSON
 conversion, context maps, or inferred causality.

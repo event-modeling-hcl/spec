@@ -1,6 +1,6 @@
 # Examples
 
-Each `.em.hcl` file directly in `examples/` is a complete v0.8.0 model that
+Each `.em.hcl` file directly in `examples/` is a complete v0.8.1 model that
 validates independently. Each folder is one complete model that validates as a
 whole. Read the smallest pattern examples first, then use the
 appointment/weather model to see patterns composed in one domain.

@@ -707,11 +707,12 @@ dp "connection_rules" {
 }
 
 fr "scenario_spread_signal" {
-  parent    = dp.pattern_grammar
-  need      = need.early_mistakes
-  statement = "The validator reports a model that specifies only one of its workflows with scenarios."
-  origin    = "inferred"
-  cites     = [source.spec, source.rfc_0004]
+  parent     = dp.pattern_grammar
+  need       = need.early_mistakes
+  statement  = "The validator reports a model that specifies only one of its workflows with scenarios."
+  bounded_by = [constraint.v081_core_validity]
+  origin     = "inferred"
+  cites      = [source.spec, source.rfc_0004]
 
   criterion "reports_one_sided_scenarios" {
     statement = "With two or more workflows and two or more scenarios, `EM405` appears when one workflow holds every scenario and the others hold none. It does not appear when two workflows hold scenarios, when the model has fewer than two scenarios, or when the model has one workflow."

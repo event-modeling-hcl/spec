@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [v0.8.1] - 2026-12-23
+
+v0.8.1 is a patch release. It changes one judgment signal and one typed IR
+value, and it states rules that already applied. Core validity does not change:
+every valid v0.8.0 model stays valid. No migration is necessary.
+
+### Added
+
+- The [Axiomatic Design model](design/) of the language. Each language change
+  updates this model before the specification, and `make check` enforces the
+  order (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ### Changed
 
 - `EM405` (shelf) needs two or more scenarios in the model

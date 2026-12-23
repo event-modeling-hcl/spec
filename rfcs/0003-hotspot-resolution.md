@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. Not part of Specification v0.8.0. This revision depends on the
+Proposed. Not part of Specification v0.8.1. This revision depends on the
 `decision` record in Part C of [RFC 0007](0007-method-facts.md), which v0.8.0
 defines.
 The current implementation accepts hotspot `status`, but does not accept

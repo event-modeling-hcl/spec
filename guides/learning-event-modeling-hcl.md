@@ -3,7 +3,7 @@
 
 > **Target:** after working through this guide, you should be able to run an Event Modeling conversation, identify the four slice patterns, encode the result as a valid `.em.hcl` document, and turn each important slice into precise pattern-specific scenarios (Given/When/Then for State Change; Given/Then for State View).
 >
-> **Normative language version:** Event Modeling HCL Specification **v0.8.0**.
+> **Normative language version:** Event Modeling HCL Specification **v0.8.1**.
 
 ---
 
@@ -202,7 +202,7 @@ automation "add_weather_forecast" {
 }
 ```
 
-This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.8.0. It is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
+This distinction prevents a common conceptual mistake: `automation` is not a nested element inside another workflow in v0.8.1. It is one of the three top-level workflow kinds (`state_change`, `state_view`, `automation`).
 
 ---
 
@@ -560,7 +560,7 @@ Inside a bounded context:
 
 Translation is not a separate keyword. It is an `automation` that consumes an external Event.
 
-A current v0.8.0 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
+A current v0.8.1 model is **one `.em.hcl` file or one folder of `.em.hcl` files**. A folder model is one model that you write in several files. Section 11 tells how the files join. The model has exactly one `board` block.
 
 ### Source syntax vs typed model
 
@@ -737,7 +737,7 @@ aggregate "pet" {
 }
 ```
 
-`title` and `description` are optional for aggregates in v0.8.0.
+`title` and `description` are optional for aggregates in v0.8.1.
 
 Commands and Events may reference aggregates, and they may declare aggregate dependencies when behavior spans another consistency boundary:
 
@@ -853,7 +853,7 @@ field "request_id" {
 
 A `field_type` declaration always states an explicit built-in type.
 
-Supported built-in types in v0.8.0:
+Supported built-in types in v0.8.1:
 
 `String`, `Boolean`, `Double`, `Decimal`, `Long`, `Custom`, `Date`, `DateTime`, `UUID`, `Int`.
 
@@ -1303,7 +1303,7 @@ decision "one_open_bookings_list" {
 
 [RFC 0003](../rfcs/0003-hotspot-resolution.md) proposes an optional `resolution`
 reference from a hotspot to a decision that owns the answer.
-It is a proposal, not v0.8.0 syntax. The current CLI does not accept it.
+It is a proposal, not v0.8.1 syntax. The current CLI does not accept it.
 
 ---
 
@@ -1424,6 +1424,8 @@ Shape:
 1 workflow -> many scenarios
 other workflows -> none
 ```
+
+The signal `EM405` needs two or more workflows and two or more scenarios in the model.
 
 Possible meaning: the team wrote scenarios for one convenient slice and stopped specifying the rest of the model.
 
@@ -2091,7 +2093,7 @@ Answer aloud:
 
 ---
 
-# Part XVI — Current v0.8.0 boundaries
+# Part XVI — Current v0.8.1 boundaries
 
 The current specification explicitly does **not** provide:
 
@@ -2298,7 +2300,7 @@ automation "workflow_id" {
 
 - **Event Modeling Cheat Sheet**, Nebulit / eventmodelers.ai: https://eventmodelers.ai/cheatsheet/
 - **Event Modeling Cheat Sheet PDF** supplied with this guide request.
-- **Event Modeling HCL Specification v0.8.0** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
+- **Event Modeling HCL Specification v0.8.1** ([eventmodeling.hclspec.md](../eventmodeling.hclspec.md)) is the normative source for `.em.hcl` syntax, canonical flow, scenario rules, diagnostics, validation profiles, formatting, and typed IR behavior. This guide was first written against v0.2.0 and later updated.
 - **Migrating to v0.2.0** informed the before/after authoring guidance. [Migrating to v0.5.0](migrating-v0.4.md) covers the current breaking change.
 - The supplied `complete.em.hcl` was used as an executable reference for canonical flow and model structure.
 

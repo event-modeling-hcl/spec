@@ -2,8 +2,7 @@
 
 ## Status
 
-Accepted. The release version is open. The specification contains the change
-after v0.8.0.
+Accepted for v0.8.1.
 
 ## 1. Summary and Motivation
 

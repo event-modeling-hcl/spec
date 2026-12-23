@@ -55,5 +55,5 @@ not introduce undocumented language behavior.
   v0.8.0, all four parts: scenario cases, empty-history view scenarios,
   dispatch assertions, aggregate identity and lifecycles, evidence and decision
   records, hotspot kinds, field sources, and key flags on fields.
-- [RFC 0009: Shelf Signal Minimum](0009-shelf-signal-minimum.md): accepted, with
-  an open release version: `EM405` needs two or more scenarios in the model.
+- [RFC 0009: Shelf Signal Minimum](0009-shelf-signal-minimum.md): accepted in
+  v0.8.1: `EM405` needs two or more scenarios in the model.
