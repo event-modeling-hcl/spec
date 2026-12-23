@@ -2,12 +2,12 @@
 #
 # Sources: RFC 0001 section 5.3, RFC 0004 section 5.3, RFC 0005 section 5,
 # RFC 0006 section 5.4, RFC 0007 section 6.9, selected rows of RFC 0007
-# section 5.2, and RFC 0011 section 5. These are acceptance procedures. A
-# declaration here does not state that a run occurred or passed. Rows about
-# JSON import and export and about `migrate` are outside the design boundary
-# and are not translated. From
-# RFC 0007 section 5.2, only rows that cover a leaf requirement without
-# another covering scenario are translated.
+# section 5.2, RFC 0010 section 5, and RFC 0011 section 5. These are
+# acceptance procedures. A declaration here does not state that a run occurred
+# or passed. Rows about JSON import and export and about `migrate` are outside
+# the design boundary and are not translated. From RFC 0007 section 5.2, only
+# rows that cover a leaf requirement without another covering scenario are
+# translated.
 
 # ---------------------------------------------------------------------------
 # RFC 0001 section 5.3
@@ -961,4 +961,63 @@ scenario "equal_error_kinds" {
   description       = "Valid in both loads, without a diagnostic. The validator does not compare the values."
   under             = context.accepted_edits
   cites             = [source.rfc_0011, source.spec]
+}
+
+# ---------------------------------------------------------------------------
+# RFC 0010 section 5
+# ---------------------------------------------------------------------------
+
+scenario "add_part" {
+  kind              = "change"
+  verifies          = [fr.part_grouping.criterion.part_edit_isolated, fr.part_grouping.criterion.one_part_for_each_chapter]
+  vary              = [dp.part_membership]
+  expect_affected   = [fr.part_grouping]
+  expect_unaffected = [fr.board_story, fr.chapter_grouping, fr.pattern_behavior, fr.team_policy]
+  steps             = ["Add a part that lists one of two chapters.", "Compare the board sequence, the chapters, the edges, and the diagnostics.", "Remove the part again."]
+  description       = "Only the list of parts changes. The chapter outside the part gets no diagnostic."
+  under             = context.accepted_edits
+  cites             = source.rfc_0010
+}
+
+scenario "reverse_part_list" {
+  kind              = "change"
+  verifies          = [fr.part_grouping.criterion.part_list_is_set]
+  vary              = [dp.part_membership]
+  expect_unaffected = [fr.part_grouping, fr.board_story, fr.chapter_grouping, fr.ordered_ir]
+  steps             = ["Reverse the `chapters` list of a part.", "Compare the IR with the IR before the edit."]
+  description       = "The IR is identical."
+  under             = context.accepted_edits
+  cites             = source.rfc_0010
+}
+
+scenario "reverse_board_with_parts" {
+  kind              = "change"
+  verifies          = [fr.board_story.criterion.board_edit_isolated, fr.part_grouping.criterion.part_edit_isolated]
+  vary              = [dp.board_list]
+  expect_affected   = [fr.board_story]
+  expect_unaffected = [fr.part_grouping, fr.chapter_grouping]
+  steps             = ["Reverse `board.workflows` in a model with parts.", "Compare the parts and the chapters in the IR."]
+  description       = "The story sequence reverses. Every part and every chapter keeps its members."
+  under             = context.accepted_edits
+  cites             = source.rfc_0010
+}
+
+scenario "part_in_separate_file" {
+  kind              = "change"
+  verifies          = [fr.file_layout.criterion.layout_preserves_model]
+  vary              = [dp.file_union]
+  expect_unaffected = [fr.part_grouping, fr.chapter_grouping, fr.ordered_ir]
+  steps             = ["Move a part into its own member file.", "Compare the IR and the set of diagnostic codes and severities."]
+  description       = "Both match."
+  under             = context.accepted_edits
+  cites             = source.rfc_0010
+}
+
+scenario "invalid_parts" {
+  kind        = "failure"
+  verifies    = [fr.part_grouping.criterion.one_part_for_each_chapter, fr.typed_integrity.criterion.exact_resolution, fr.problem_reports.criterion.unknown_syntax_fails]
+  vary        = [dp.part_membership]
+  steps       = ["List one chapter in two parts.", "List one chapter twice in one part.", "Write a part with an empty `chapters` list, and in another load without `chapters`.", "Name a workflow in `chapters`, and in another load a chapter that does not exist.", "Name a part in the `on` attribute of a hotspot, and in another load in the `chapters` list of another part."]
+  description = "`EM019`, `EM002`, `EM005`, `EM000`, `EM101`, `EM102`, and `EM101` for each use of a part as a target."
+  cites       = source.rfc_0010
 }

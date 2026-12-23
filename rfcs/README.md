@@ -57,6 +57,8 @@ not introduce undocumented language behavior.
   records, hotspot kinds, field sources, and key flags on fields.
 - [RFC 0009: Shelf Signal Minimum](0009-shelf-signal-minimum.md): accepted in
   v0.8.1: `EM405` needs two or more scenarios in the model.
+- [RFC 0010: Parts](0010-parts.md): accepted in v0.10.0: a `part` block that groups
+  chapters, with `EM019` for a chapter in several parts.
 - [RFC 0011: Error Kinds](0011-error-kinds.md): accepted in v0.9.0: an optional
   `error_kind` on an error step, a stable name for the refusal next to its
   reason text.

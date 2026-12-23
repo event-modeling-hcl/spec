@@ -39,6 +39,11 @@ state "group_membership" {
   cites       = source.rfc_0004
 }
 
+state "part_membership" {
+  description = "The chapter membership of each part."
+  cites       = source.rfc_0010
+}
+
 state "title_text" {
   description = "The presence and the text of each literal title."
   cites       = source.rfc_0004
@@ -224,6 +229,19 @@ module "chapter_projection" {
   cites             = source.rfc_0004
 }
 
+module "part_projection" {
+  realizes          = [dp.part_membership]
+  inputs            = ["Accepted part membership sets.", "Chapter IDs."]
+  outputs           = ["Part membership."]
+  owns_state        = [state.part_membership]
+  dependencies      = [module.binding]
+  invariants        = ["At most one part for each chapter.", "A part sets no order and changes no chapter."]
+  failure_behavior  = "Bad membership stops the core model. No coverage warning exists."
+  acceptance_checks = [fr.part_grouping.criterion.part_edit_isolated, fr.part_grouping.criterion.part_list_is_set, fr.part_grouping.criterion.one_part_for_each_chapter]
+  origin            = "source"
+  cites             = source.rfc_0010
+}
+
 module "title_projection" {
   realizes          = [dp.optional_titles]
   inputs            = ["Optional literal titles."]
@@ -307,7 +325,7 @@ module "ir_assembly" {
   inputs            = ["The accepted projections of one load."]
   outputs           = ["The immutable normalized IR, with the off-board set and the boundary marks."]
   owns_state        = [state.normalized_ir]
-  dependencies      = [module.binding, module.pattern_rules, module.board_projection, module.chapter_projection, module.title_projection, module.origin_record, module.workshop_records, module.stream_rules, module.method_records, module.attribute_projection]
+  dependencies      = [module.binding, module.pattern_rules, module.board_projection, module.chapter_projection, module.part_projection, module.title_projection, module.origin_record, module.workshop_records, module.stream_rules, module.method_records, module.attribute_projection]
   invariants        = ["Deterministic collections.", "Explicit story order.", "Canonical edges."]
   failure_behavior  = "No IR on a core failure. The module never substitutes an old result."
   acceptance_checks = [fr.ordered_ir.criterion.identical_order, fr.determinism.criterion.layout_independent_ir, fr.tool_model.criterion.one_normalized_shape, fr.tool_model.criterion.facts_readable_from_ir]
@@ -356,7 +374,7 @@ flow "core_load" {
     module.source_assembly,
     module.schema_check,
     module.binding,
-    [module.pattern_rules, module.board_projection, module.chapter_projection, module.title_projection, module.origin_record, module.workshop_records, module.stream_rules, module.method_records, module.attribute_projection],
+    [module.pattern_rules, module.board_projection, module.chapter_projection, module.part_projection, module.title_projection, module.origin_record, module.workshop_records, module.stream_rules, module.method_records, module.attribute_projection],
     module.ir_assembly,
   ]
   origin = "source"

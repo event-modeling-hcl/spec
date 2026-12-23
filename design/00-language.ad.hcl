@@ -1,4 +1,4 @@
-# Axiomatic Design model of the Event Modeling HCL language, v0.9.0.
+# Axiomatic Design model of the Event Modeling HCL language, v0.10.0.
 #
 # This file holds the design root, the sources, the needs, the constraints,
 # the operating range, the root requirement, and the level 1 branch of
@@ -16,7 +16,7 @@
 # ---------------------------------------------------------------------------
 
 source "spec" {
-  title = "Event Modeling HCL Specification v0.9.0"
+  title = "Event Modeling HCL Specification v0.10.0"
   url   = "../eventmodeling.hclspec.md"
 }
 
@@ -80,6 +80,11 @@ source "rfc_0009" {
   url   = "../rfcs/0009-shelf-signal-minimum.md"
 }
 
+source "rfc_0010" {
+  title = "RFC 0010: Parts (accepted for v0.10.0)"
+  url   = "../rfcs/0010-parts.md"
+}
+
 source "rfc_0011" {
   title = "RFC 0011: Error Kinds (accepted for v0.9.0)"
   url   = "../rfcs/0011-error-kinds.md"
@@ -96,7 +101,7 @@ source "issue_1" {
 
 design "event_modeling_hcl" {
   boundary = <<-EOT
-    The Event Modeling HCL language v0.9.0. The design includes the source
+    The Event Modeling HCL language v0.10.0. The design includes the source
     files, the discovery of member files, validation, diagnostics and
     profiles, formatting, and the typed IR. The typed IR is the normalized
     model that tools read. The validator is the part of the tool that finds
@@ -127,8 +132,8 @@ assumption "consistent_snapshot" {
 context "accepted_edits" {
   description = <<-EOT
     Accepted edits of structurally valid models. Board edits permute existing
-    entries. Chapter edits keep existing valid references and exclusive
-    membership. Layout edits move whole blocks and do not change member
+    entries. Chapter edits and part edits keep existing valid references and
+    exclusive membership. Layout edits move whole blocks and do not change member
     discovery. Renames of identities are in the range, together with the
     repair of their references. Malformed syntax and broken references stay
     errors and are outside the range.
@@ -136,7 +141,7 @@ context "accepted_edits" {
   assumes  = [assumption.consistent_snapshot]
   workload = workload.model_sources
   origin   = "source"
-  cites    = [source.rfc_0004, source.rfc_0007]
+  cites    = [source.rfc_0004, source.rfc_0007, source.rfc_0010]
 }
 
 # ---------------------------------------------------------------------------
@@ -312,6 +317,13 @@ constraint "additive_v090" {
   cites     = [source.spec, source.rfc_0011]
 }
 
+constraint "additive_v0100" {
+  statement = "The v0.10.0 revision is additive. Every valid v0.9.0 model stays valid, keeps its meaning, and keeps its set of diagnostic codes and severities."
+  kind      = "compatibility"
+  origin    = "source"
+  cites     = [source.spec, source.rfc_0010]
+}
+
 constraint "v070_controls_stay" {
   statement = "The v0.7.0 controls stay. The board alone sets the story order. Chapters own membership only. File layout has no meaning. The profile assigns severity only. Core validity alone gates the IR. Titles are literal. Scenario rules read the workflow keyword and the step target kinds, not the edges."
   kind      = "compatibility"
@@ -392,7 +404,7 @@ dp "explicit_controls" {
   controls       = [fr.validated_text_models]
   responsibility = "A native HCL language with three companions. The validator finds problems. The typed IR gives tools a normalized model. The formatter gives one layout. Each authoring concern has one explicit control, and no control supplies a default for another concern."
   decision       = "selected"
-  why            = "RFC 0004 replaced the v0.4.0 rules that connected field binding, board order, chapters, file layout, policy, titles, and contract origin. v0.5.0 adopted it, and v0.6.0 to v0.9.0 keep it."
+  why            = "RFC 0004 replaced the v0.4.0 rules that connected field binding, board order, chapters, file layout, policy, titles, and contract origin. v0.5.0 adopted it, and v0.6.0 to v0.10.0 keep it."
   origin         = "source"
   cites          = [source.analysis_v040, source.rfc_0004, source.spec]
 }

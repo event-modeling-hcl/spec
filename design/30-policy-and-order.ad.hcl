@@ -115,7 +115,7 @@ fr "stable_formatting" {
 dp "formatter_rules" {
   alias          = "RFC 0004 DP9.1"
   controls       = [fr.stable_formatting]
-  responsibility = "Whitespace and attribute-order rules for each file. The formatter keeps block order, scenario steps, board lists, chapter lists, field order, and traversal text. It never moves blocks between files, never writes a derived or effective value, and never expands the `fields` list."
+  responsibility = "Whitespace and attribute-order rules for each file. The formatter keeps block order, scenario steps, board lists, chapter lists, part lists, field order, and traversal text. It never moves blocks between files, never writes a derived or effective value, and never expands the `fields` list."
   decision       = "selected"
   owns_state     = [state.replacement_text]
   origin         = "source"
@@ -139,7 +139,7 @@ fr "ordered_ir" {
 dp "ir_sort_keys" {
   alias          = "RFC 0004 DP9.2"
   controls       = [fr.ordered_ir]
-  responsibility = "IR sort keys: byte order of qualified IDs, board order for the story, and source order for steps, fields, and explicit lists. Off-board workflows are in byte order of their IDs. Chapter membership is in workflow ID order. Field sources are in byte order of the target reference text."
+  responsibility = "IR sort keys: byte order of qualified IDs, board order for the story, and source order for steps, fields, and explicit lists. Off-board workflows are in byte order of their IDs. Chapter membership is in workflow ID order, and part membership is in chapter ID order. Field sources are in byte order of the target reference text."
   decision       = "selected"
   owns_state     = [state.normalized_ir]
   origin         = "source"
