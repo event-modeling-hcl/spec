@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [v0.10.0] - 2026-12-23
+
 v0.10.0 implements RFC 0010 (Parts). It is additive. Every valid v0.9.0 model
 stays valid, keeps its meaning, and keeps its diagnostic codes and severities.
 No migration is necessary.
