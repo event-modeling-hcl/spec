@@ -1,0 +1,4 @@
+#!/bin/sh
+# Reject a commit that changes the specification before the design model.
+# Install with 'make hooks'.
+exec sh scripts/check-design-first.sh --commit-msg "$1"
