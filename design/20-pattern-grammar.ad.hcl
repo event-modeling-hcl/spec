@@ -760,7 +760,7 @@ influence {
   from             = [dp.connection_rules]
   to               = fr.connection_signals
   effect           = "material"
-  mechanism        = "Each rule counts the edges of one element and emits its signal at two or more. The specification says \"several\". The number two comes from the `emhcl` implementation and, for `EM401`, from RFC 0006. The method contract uses higher numbers for its own review, and that review is no rule of the validator."
+  mechanism        = "Each rule counts the edges of one element and emits its signal at two or more. The specification states this number. It comes from the `emhcl` implementation and, for `EM401`, from RFC 0006. The method contract uses higher numbers for its own review, and that review is no rule of the validator."
   mechanism_source = "inferred"
   source           = "RFC 0006 section 5.4, row `EM401`"
   cites            = [source.spec, source.rfc_0006]

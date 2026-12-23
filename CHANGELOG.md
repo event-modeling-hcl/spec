@@ -10,6 +10,21 @@ All notable changes to this project are documented in this file.
   ([RFC 0009](rfcs/0009-shelf-signal-minimum.md)). A model with exactly one
   scenario no longer gets this signal. Core validity does not change.
 
+### Clarified
+
+These rules already apply. The specification now states them as the design model
+does.
+
+- `EM401`, `EM402`, and `EM403` appear at two or more connections.
+- `EM404` accepts only `external_trigger = true`, not `external_trigger = false`.
+- `EM405` counts a view form scenario like each other scenario.
+- A repeated field name is `EM002`.
+- The issuer of a command is the source of its incoming flow edge.
+- The `EM303` detail for a view form scenario names both `automation` forms.
+- The list of semantic attributes is closed, and presentation data changes no
+  edge, scenario, semantic field, or judgment signal.
+- `fmt` does not overwrite a file with a syntax error.
+
 ### Proposals
 
 - [RFC 0003](rfcs/0003-hotspot-resolution.md) now proposes a hotspot

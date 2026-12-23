@@ -308,8 +308,8 @@ fields = [field_type.clinic.pet_id, field_type.clinic.pet_name]
 Each entry adds one field named for the traversal's last segment and typed by
 the traversal. The list takes no per-field overrides; use a `field` block for
 those. When both appear, list entries come first, then `field` blocks in source
-order, and a name may not repeat across the two. The object form
-`fields = { ... }` is not supported.
+order. A name that repeats in the list, in the `field` blocks, or across the two
+is `EM002`. The object form `fields = { ... }` is not supported.
 
 Built-in types are `String`, `Boolean`, `Double`, `Decimal`, `Long`, `Custom`,
 `Date`, `DateTime`, `UUID`, and `Int`. `cardinality` is `Single` or `List`;
@@ -480,7 +480,8 @@ a client outside the model, or a partner system that makes the decision.
 `api_endpoint` on an API screen is the address of the request or the response,
 for example `"POST /pets"`. Both attributes stay optional, as on a UI screen.
 On a command, `api_endpoint` records where the code receives the command; it
-does not give the command a reason.
+does not give the command a reason. The issuer of a command is the source of its
+incoming flow edge: a `screen` of either kind, or a `processor`.
 
 ```hcl
 state_change "register_pet" {
@@ -642,7 +643,9 @@ scenario "pets_are_listed" {
 The count of `when` steps selects the form of an `automation` scenario. With
 one `when` step, the action form rules apply. With no `when` step, the view
 form rules apply: a missing `given` is `EM301` unless `empty_history = true`,
-and a `given` or `then` target that the view form does not allow is `EM303`. With two or more `when` steps,
+and a `given` or `then` target that the view form does not allow is `EM303`. The
+detail of that `EM303` names both forms, because the author may have forgotten
+the `when` step of an action form scenario. With two or more `when` steps,
 the scenario is `EM301`. A view form `then` step that names a read model of
 another workflow, in the form `readmodel.<workflow>.<id>`, is `EM101`.
 `expect_empty_list` on a view form `then` step states that the read model is
@@ -770,11 +773,17 @@ Rules:
 ## Semantic and Presentation Attributes
 
 The source syntax is unchanged, but the typed IR separates meaning from
-presentation. Semantic attributes include `description`, `aggregate`,
-`aggregate_dependencies`, `api_endpoint`, `service`, `creates_aggregate`,
-`external_trigger`, `triggers`, `question`, `actor`, and `kind`. Presentation
-attributes are `group_id`, `tags`, `sketched`, `prototype`, `list_element`, and
-screen-image `url`.
+presentation. The semantic attributes of catalog and workflow elements are
+`description`, `aggregate`, `aggregate_dependencies`, `api_endpoint`, `service`,
+`creates_aggregate`, `external_trigger`, `triggers`, `question`, `actor`, and
+`kind`, with `id_attribute` and `technical_attribute` on a field. This list is
+closed. The attributes that v0.8.0 adds have their own sections. No rule changes
+a stated value. An omitted optional attribute of the list has no inferred value;
+only an omitted screen `kind` has an effective value, `"ui"`.
+
+Presentation attributes are `group_id`, `tags`, `sketched`, `prototype`,
+`list_element`, and screen-image `url`. An edit of a presentation attribute or
+of a `table` changes no edge, scenario, semantic field, or judgment signal.
 
 The vocabulary intentionally retains `aggregate_dependencies`,
 `technical_attribute`, `id_attribute`, and `external_trigger`: they carry
@@ -964,7 +973,7 @@ profile assigns one.
 | --- | --- | --- |
 | `EM000` | core | HCL syntax or schema error before Event Modeling validation, including an unsupported block such as `translation`, an unsupported attribute, or a missing required attribute. |
 | `EM001` | core | A model file cannot be read, or a folder has no member file. |
-| `EM002` | core | A duplicate identity, or a repeated entry in one chapter. |
+| `EM002` | core | A duplicate identity, a repeated field name, or a repeated entry in one chapter. |
 | `EM003` | core | A label is not lower snake case. |
 | `EM004` | core | A block is not allowed in its workflow kind. |
 | `EM005` | core | A chapter lists no workflow. |
@@ -986,11 +995,11 @@ profile assigns one.
 | `EM303` | core | A scenario step target kind is not allowed for its pattern, form, and step. A `then` command is allowed only in an `automation` action form scenario whose `when` step targets a processor. |
 | `EM304` | core | A scenario attribute or a step attribute does not fit the pattern or the form of its scenario: `case`, `empty_history`, or `expect_no_dispatch`. |
 | `EM305` | core | A scenario states that the processor issues a command and also that it does not issue it. |
-| `EM401` | judgment | Bed: a screen connects to several commands. |
-| `EM402` | judgment | Left chair: a command emits several events. |
-| `EM403` | judgment | Right chair: a read model consumes several events. |
-| `EM404` | judgment | A command has no reason: no incoming flow and no `external_trigger`. |
-| `EM405` | judgment | Shelf: with two or more workflows and two or more scenarios, one workflow holds every scenario and the others hold none. |
+| `EM401` | judgment | Bed: a screen of either kind connects to two or more commands. |
+| `EM402` | judgment | Left chair: a command emits two or more events. |
+| `EM403` | judgment | Right chair: a read model consumes two or more events. |
+| `EM404` | judgment | A command has no reason: no incoming flow and no `external_trigger = true`. |
+| `EM405` | judgment | Shelf: with two or more workflows and two or more scenarios, one workflow holds every scenario and the others hold none. A view form scenario counts like each other scenario. |
 | `EM406` | judgment | A hotspot is open. |
 
 `EM006`, `EM011`, `EM012`, `EM013`, and `EM407` are retired and are never
@@ -1087,7 +1096,8 @@ attribute order is metadata, ownership/status, semantic configuration, the
 `fields` list, relationships (`from`, `to`), then nested blocks. In the
 semantic configuration group, a screen `kind` sorts first. The formatter never
 adds or removes `kind`. It never adds titles or types and never expands the
-`fields` list. Formatting is idempotent.
+`fields` list. Formatting is idempotent. If the file has a syntax error, `fmt`
+reports it and does not overwrite the file.
 
 The formatter places the attributes of v0.8.0 as follows:
 
