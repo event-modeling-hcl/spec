@@ -990,7 +990,7 @@ profile assigns one.
 | `EM402` | judgment | Left chair: a command emits several events. |
 | `EM403` | judgment | Right chair: a read model consumes several events. |
 | `EM404` | judgment | A command has no reason: no incoming flow and no `external_trigger`. |
-| `EM405` | judgment | Shelf: with two or more workflows, one workflow holds every scenario and the others hold none. |
+| `EM405` | judgment | Shelf: with two or more workflows and two or more scenarios, one workflow holds every scenario and the others hold none. |
 | `EM406` | judgment | A hotspot is open. |
 
 `EM006`, `EM011`, `EM012`, `EM013`, and `EM407` are retired and are never
@@ -1181,6 +1181,11 @@ implementation rejects the new syntax. Do not write it until the
 implementation supports v0.8.0. Authors can move facts from `description`, a
 scenario `comment`, or files next to the model into the new blocks. A tool must
 not do this automatically, because prose does not separate facts reliably.
+
+One rule changed after v0.8.0, and its release version is open (RFC 0009).
+`EM405` now needs two or more scenarios in the model. A v0.8.0 model with
+exactly one scenario can lose that signal. Core validity does not change, and
+no migration is necessary.
 
 This language does not define cross-folder references, modules, JSON
 conversion, context maps, or inferred causality.
